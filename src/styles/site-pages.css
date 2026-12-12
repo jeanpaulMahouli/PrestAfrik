@@ -1629,24 +1629,61 @@
   font-size: 1.35rem;
 }
 
+/* Mêmes tiroirs que la FAQ de l'accueil : dégradé pêche et « + » qui devient « − ». */
 .help-item {
-  margin-bottom: 0.5rem;
-  border-radius: 1rem;
-  background: #fff;
-  box-shadow: inset 0 0 0 1px var(--lp-line);
+  margin-bottom: 0.625rem;
+  border: 1px solid var(--lp-glass-edge, rgb(255 255 255 / 0.8));
+  border-radius: clamp(18px, 1.3vw, 25px);
+  background: linear-gradient(98.7deg, var(--lp-peach), rgba(255, 174, 73, 0.12));
+  transition: filter 0.2s ease;
+}
+
+.help-item:hover {
+  filter: brightness(0.97);
 }
 
 .help-item summary {
-  min-height: 3rem;
-  padding: 0.875rem 1.125rem;
-  font-weight: 600;
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 3.5rem;
+  padding: 0.875rem 3.5rem 0.875rem 1.25rem;
+  font-weight: 500;
+  list-style: none;
   cursor: pointer;
+}
+
+.help-item summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Le « + » : deux barres ; la verticale se couche quand le tiroir est ouvert. */
+.help-item summary::before,
+.help-item summary::after {
+  content: "";
+  position: absolute;
+  right: 1.375rem;
+  top: 50%;
+  width: 1.125rem;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--lp-navy);
+  transform: translateY(-50%);
+  transition: transform 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.help-item summary::after {
+  transform: translateY(-50%) rotate(90deg);
+}
+
+.help-item[open] summary::after {
+  transform: translateY(-50%) rotate(0deg);
 }
 
 .help-item p {
   margin: 0;
-  padding: 0 1.125rem 1rem;
-  color: var(--lp-ink-soft);
+  padding: 0 1.25rem 1.125rem;
+  color: rgba(0, 0, 0, 0.6);
   line-height: 1.6;
 }
 

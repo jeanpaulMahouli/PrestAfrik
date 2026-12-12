@@ -1,53 +1,35 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
 import { dashboard } from "./content";
 import { Reveal } from "./reveal";
 
 /**
- * Tableau de bord : la capture change selon la carte active.
- * Grand écran : uniquement au clic sur une carte (le défilement ne change pas la capture).
- * Mobile/tablette : la capture reste collée en haut de l'écran et la carte la plus proche devient active.
+ * Tableau de bord (maquette « Fonc ») : une carte par fonctionnalité. Au défilement, chaque carte reste
+ * épinglée en haut de l'écran et la suivante vient se poser par-dessus ; la carte recouverte recule
+ * légèrement (réduite et atténuée). Sans animation quand le visiteur réduit les animations.
  */
 export function DashboardShowcase() {
-  const [active, setActive] = useState(0);
-  const cardsRef = useRef<Array<HTMLButtonElement | null>>([]);
-  const frameRef = useRef<HTMLDivElement>(null);
-  const lockRef = useRef<{ index: number; y: number } | null>(null);
+  const cardsRef = useRef<Array<HTMLElement | null>>([]);
 
   useEffect(() => {
-    const desktop = window.matchMedia("(min-width: 1024px)");
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let frame = 0;
 
     const update = () => {
       frame = 0;
-      // Grand écran : la capture ne suit pas le défilement, elle change seulement au clic.
-      if (desktop.matches) return;
-      const cards = cardsRef.current.filter((c): c is HTMLButtonElement => Boolean(c));
-      if (!cards.length) return;
-      const vh = window.innerHeight;
-
-      // Après un clic, on garde le choix tant que l'utilisateur ne défile pas franchement.
-      const lock = lockRef.current;
-      if (lock) {
-        if (Math.abs(window.scrollY - lock.y) < 160) return;
-        lockRef.current = null;
-      }
-
-      const frameBottom = frameRef.current?.getBoundingClientRect().bottom ?? 0;
-      const line = frameBottom + (vh - frameBottom) * 0.3;
-      let best = 0;
-      let bestDistance = Infinity;
+      const cards = cardsRef.current.filter((card): card is HTMLElement => Boolean(card));
       cards.forEach((card, i) => {
-        const r = card.getBoundingClientRect();
-        const distance = Math.abs(r.top + r.height / 2 - line);
-        if (distance < bestDistance) {
-          bestDistance = distance;
-          best = i;
-        }
+        const next = cards[i + 1];
+        if (!next) return;
+        // Avancée de la carte suivante : 0 quand elle entre par le bas, 1 quand elle est épinglée sur celle-ci.
+        const top = card.getBoundingClientRect().top;
+        const nextTop = next.getBoundingClientRect().top;
+        const distance = Math.max(1, window.innerHeight - top);
+        const progress = Math.min(1, Math.max(0, 1 - (nextTop - top) / distance));
+        card.style.setProperty("--cover", progress.toFixed(3));
       });
-      setActive(best);
     };
 
     const onScroll = () => {
@@ -63,11 +45,6 @@ export function DashboardShowcase() {
     };
   }, []);
 
-  const pick = (index: number) => {
-    lockRef.current = { index, y: window.scrollY };
-    setActive(index);
-  };
-
   return (
     <section aria-labelledby="dashboard-title" className="lp-section lp-dashboard" id="fonctionnalites">
       <span aria-hidden="true" className="lp-glow lp-glow--left" />
@@ -80,56 +57,33 @@ export function DashboardShowcase() {
         </Reveal>
       </header>
 
-      {/* La capture est présentée dans une fenêtre d'application Windows (barre de titre et ses trois boutons). */}
-      <div className="lp-dashboard__frame lp-window" ref={frameRef}>
-        <div aria-hidden="true" className="lp-window__bar">
-          <span className="lp-window__app">
-            <Image alt="" height={16} src="/brand/logo-prestafrik.png" width={29} />
-            <span>PrestAfrik · {dashboard.features[active]?.title ?? "Tableau de bord"}</span>
-          </span>
-          <span className="lp-window__controls">
-            <span className="lp-window__btn lp-window__btn--min" />
-            <span className="lp-window__btn lp-window__btn--max" />
-            <span className="lp-window__btn lp-window__btn--close" />
-          </span>
-        </div>
-        <div className="lp-window__body">
-          {dashboard.features.map((feature, i) => (
-            <Image
-              alt={i === active ? `Aperçu : ${feature.title}` : ""}
-              className={`lp-dashboard__shot${i === active ? " is-active" : ""}`}
-              height={957}
-              key={feature.image}
-              priority={i === 0}
-              sizes="(max-width: 1024px) 94vw, 1600px"
-              src={feature.image}
-              width={1595}
-            />
-          ))}
-        </div>
-      </div>
-
-      <div className="lp-dashboard__cards">
+      <ol className="lp-stack">
         {dashboard.features.map((feature, i) => (
-          <button
-            aria-pressed={i === active}
-            className={`lp-feature${i === active ? " is-active" : ""}`}
+          <li
+            className={`lp-stack__card${i === dashboard.features.length - 1 ? " lp-stack__card--last" : ""}`}
             key={feature.title}
-            onClick={() => pick(i)}
             ref={(el) => {
               cardsRef.current[i] = el;
             }}
-            type="button"
+            style={{ "--i": i } as CSSProperties}
           >
-            {/* Un bouton ne peut contenir que du texte « en ligne » : titres et paragraphes sont des <span> mis en forme. */}
-            <span className="lp-feature__title">{feature.title}</span>
-            <span className="lp-feature__text">
-              {feature.lead && <strong>{feature.lead}</strong>}
+            <h3 className="lp-stack__title">{feature.title}</h3>
+            <p className="lp-stack__text">
+              <strong>{feature.lead}</strong>
               {feature.text}
-            </span>
-          </button>
+            </p>
+            <div className="lp-stack__shot">
+              <Image
+                alt={feature.alt}
+                height={feature.height}
+                sizes="(max-width: 767px) 92vw, 64vw"
+                src={feature.image}
+                width={feature.width}
+              />
+            </div>
+          </li>
         ))}
-      </div>
+      </ol>
     </section>
   );
 }

@@ -1,11 +1,10 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { SparklesIcon } from "./icons";
 
 type ButtonProps = {
   href: string;
   children: ReactNode;
-  /** primary : dégradé orange animé + étincelles. secondary : bouton blanc bordé. glass : petit bouton en verre dépoli. */
+  /** primary : dégradé orange animé. secondary : bouton blanc bordé. glass : petit bouton en verre dépoli. */
   variant?: "primary" | "secondary" | "glass";
   icon?: ReactNode;
   className?: string;
@@ -17,7 +16,7 @@ export function LandingButton({ href, children, variant = "primary", icon, class
   const content = (
     <>
       <span>{children}</span>
-      {variant === "primary" ? <SparklesIcon className="lp-btn__sparkles" /> : icon}
+      {icon}
     </>
   );
   return href.startsWith("/") ? (

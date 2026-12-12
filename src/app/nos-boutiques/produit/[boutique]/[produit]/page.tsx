@@ -62,7 +62,7 @@ export async function generateMetadata({ params }: PageProps<"/nos-boutiques/pro
       siteName: "PrestAfrik",
       locale: "fr_CM",
       url: path,
-      title: `${product.name} — ${formatXaf(product.promotionalPriceXaf ?? product.priceXaf)}`,
+      title: `${product.name} : ${formatXaf(product.promotionalPriceXaf ?? product.priceXaf)}`,
       description: summary(product, store.name),
       ...(product.images.length ? { images: product.images.map((image) => ({ url: absoluteUrl(image.url), alt: image.altText ?? product.name })) } : {}),
     },

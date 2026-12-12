@@ -51,7 +51,6 @@
     .lp-article__more li a,
     .lp-contact__form,
     .lp-contact__card,
-    .lp-dashboard__frame,
     .lp-player
   ) {
   border: 1px solid var(--lp-glass-edge);

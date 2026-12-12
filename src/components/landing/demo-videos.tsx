@@ -16,7 +16,7 @@ function PlayButton() {
 }
 
 /** Lecteur : image d'attente assombrie + bouton lecture, puis la vidéo dans le cadre (lecture automatique). */
-function Player({ video, playing, onPlay }: { video: DemoVideo; playing: boolean; onPlay: () => void }) {
+export function Player({ video, playing, onPlay }: { video: DemoVideo; playing: boolean; onPlay: () => void }) {
   const source = demoVideoSource(video.url);
   const poster = video.poster ?? youtubeThumbnail(video.url);
 

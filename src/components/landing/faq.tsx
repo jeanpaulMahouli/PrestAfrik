@@ -2,7 +2,7 @@
 
 import { useId, useState } from "react";
 import { faq } from "./content";
-import { CaretIcon } from "./icons";
+import { PlusMinusIcon } from "./icons";
 import { Reveal } from "./reveal";
 
 /** Questions fréquentes : un seul tiroir ouvert à la fois, ouverture animée. */
@@ -24,7 +24,7 @@ export function Faq() {
             <li className={`lp-faq__item${isOpen ? " is-open" : ""}`} key={item.question}>
               <button aria-controls={panelId} aria-expanded={isOpen} className="lp-faq__question" onClick={() => setOpen(isOpen ? null : i)} type="button">
                 <span>{item.question}</span>
-                <CaretIcon className="lp-faq__caret" />
+                <PlusMinusIcon className="lp-faq__toggle" />
               </button>
               <div className="lp-faq__answer" id={panelId} role="region">
                 <p>{item.answer}</p>

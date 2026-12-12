@@ -20,6 +20,8 @@ const topics: Topic[] = [
     id: "demarrer",
     title: "Démarrer",
     items: [
+      // Questions de la FAQ de l'accueil : PrestAfrik, compétences, téléphone.
+      ...faq.items.filter((item) => /Qu’est-ce que PrestAfrik|compétences techniques|depuis mon téléphone/i.test(item.question)),
       {
         question: "Comment créer ma boutique ?",
         answer: "Créez votre compte (e-mail ou Google, puis votre numéro WhatsApp), ouvrez « Créer ma boutique maintenant » et suivez les 9 étapes : nom, activité, ville, coordonnées, apparence, premier produit, livraison. Comptez environ 5 minutes.",

@@ -7,7 +7,7 @@ import { CommunityBlock } from "@/components/dashboard/community";
 import { dayMoment } from "@/components/dashboard/greeting";
 import { LiveGreeting } from "@/components/dashboard/live-greeting";
 import { UnpublishedNotice } from "@/components/dashboard/unpublished-notice";
-import { AiCreditsCard } from "@/components/catalog/ai-credits-card";
+import { AiAssistantCard } from "@/components/catalog/ai-assistant-card";
 import { productAiAvailable } from "@/lib/product-ai";
 import { getAiCredits } from "@/modules/ai-credits/server";
 import { WelcomeNoStore } from "@/components/dashboard/welcome-no-store";
@@ -148,8 +148,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
       </section>
 
       {aiCredits && (
-        <AiCreditsCard
-          action={{ href: "/dashboard/produits/nouveau", label: "Ajouter un produit avec l’IA" }}
+        <AiAssistantCard
           credits={{ total: aiCredits.total, monthly: aiCredits.monthly, bonus: aiCredits.bonus, allowance: aiCredits.allowance, renewsAt: aiCredits.renewsAt.toISOString() }}
         />
       )}

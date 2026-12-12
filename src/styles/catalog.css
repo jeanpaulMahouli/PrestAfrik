@@ -796,25 +796,36 @@
   outline: 2px solid var(--color-brand-secondary);
 }
 
-.rich-editor-spacer {
-  flex: 1;
+.rich-editor-toolbar button[aria-pressed="true"] {
+  background: var(--color-surface-muted);
+  color: var(--color-brand-primary-dark, #c2410c);
 }
 
-.rich-editor-toolbar .rich-editor-mode {
-  padding: 0 0.75rem;
-  font-size: 0.8125rem;
-  font-weight: 600;
-}
-
-.rich-editor-mode[aria-pressed="true"] {
-  background: var(--color-brand-primary-soft) !important;
-}
-
-.v-field .rich-editor textarea {
+/* Zone d'écriture : la mise en forme se voit directement (gras, listes, sous-titres). */
+.rich-editor-area {
   min-height: 8rem;
-  border: 0 !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
+  padding: 0.75rem 0.875rem;
+  overflow-wrap: anywhere;
+  color: var(--color-text-primary);
+  font-size: 0.9rem;
+  line-height: 1.55;
+  cursor: text;
+  outline: none;
+}
+
+.rich-editor-area > :first-child {
+  margin-top: 0;
+}
+
+.rich-editor-area > :last-child {
+  margin-bottom: 0;
+}
+
+.rich-editor-area.is-empty::before {
+  content: attr(data-placeholder);
+  position: absolute;
+  color: var(--color-text-placeholder, #9a9a9a);
+  pointer-events: none;
 }
 
 .rich-editor-preview {

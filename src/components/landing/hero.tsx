@@ -1,3 +1,4 @@
+import { Play } from "lucide-react";
 import Image from "next/image";
 import { LandingButton } from "./buttons";
 import { hero } from "./content";
@@ -17,6 +18,9 @@ export function Hero({ signedIn }: { signedIn: boolean }) {
         </h1>
         <p className="lp-hero__subtitle lp-intro lp-intro--2">{hero.subtitle}</p>
         <div className="lp-hero__actions lp-intro lp-intro--3">
+          <LandingButton href={hero.secondaryCta.href} icon={<Play aria-hidden="true" size={18} />} variant="secondary">
+            {hero.secondaryCta.label}
+          </LandingButton>
           <LandingButton href={primaryHref}>{signedIn ? "Aller à mon espace" : hero.primaryCta.label}</LandingButton>
         </div>
       </div>

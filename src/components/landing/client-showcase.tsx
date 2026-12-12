@@ -11,16 +11,15 @@ const slideMs = 4000;
 
 /**
  * « Côté client » : chaque étape affiche l'écran correspondant dans le téléphone (clic, clavier, ou glissé sur
- * mobile, sur les étapes comme sur l'image). Les écrans défilent seuls, de droite à gauche, toutes les 4 secondes ;
- * un choix du visiteur relance les 4 secondes ; rien ne défile hors de l'écran ni quand le visiteur réduit les animations.
+ * mobile). Le téléphone ne bouge pas (images de « Coté client » 1 à 4, dans l'ordre) : seul l'écran change, en fondu. Les écrans changent seuls toutes les
+ * 4 secondes ; un choix du visiteur relance les 4 secondes ; rien ne change hors de l'écran ni quand le
+ * visiteur réduit les animations.
  */
 export function ClientShowcase({ signedIn }: { signedIn: boolean }) {
   const [active, setActive] = useState(0);
   // Écrans téléchargés : l'écran affiché et le suivant (les autres arrivent quand on avance) ; auparavant
   // les quatre captures partaient d'emblée sur mobile.
   const [loaded, setLoaded] = useState(1);
-  // Écran qui vient de partir : il sort par la gauche pendant que le nouveau arrive par la droite.
-  const [previous, setPrevious] = useState<number | null>(null);
   const [visible, setVisible] = useState(false);
   // Change à chaque choix du visiteur : relance le compte à rebours de 4 secondes.
   const [manualTick, setManualTick] = useState(0);
@@ -30,7 +29,6 @@ export function ClientShowcase({ signedIn }: { signedIn: boolean }) {
   const show = (i: number) => {
     const next = Math.max(0, Math.min(steps.length - 1, i));
     if (next === active) return;
-    setPrevious(active);
     setActive(next);
     setLoaded((value) => Math.max(value, next + 1));
   };
@@ -66,8 +64,9 @@ export function ClientShowcase({ signedIn }: { signedIn: boolean }) {
         </Reveal>
       </header>
 
+      {/* Maquette « Coté client » : étapes posées sur un arc orange, téléphone fixe à droite (seul l'écran change). */}
       <div
-        className="lp-client__card"
+        className="lp-client__stage"
         ref={cardRef}
         onTouchEnd={(e) => {
           const dx = e.changedTouches[0].clientX - touchX.current;
@@ -75,17 +74,22 @@ export function ClientShowcase({ signedIn }: { signedIn: boolean }) {
         }}
         onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
       >
-        {/* Fond découpé à l'arrondi de la carte ; le téléphone, lui, peut déborder. */}
-        <span aria-hidden="true" className="lp-client__bg">
-          <span className="lp-client__rings" />
-        </span>
+        <svg aria-hidden="true" className="lp-client__arc" fill="none" viewBox="0 0 698 698">
+          <defs>
+            <linearGradient gradientUnits="userSpaceOnUse" id="lp-client-arc" x1="1" x2="349" y1="349" y2="349">
+              <stop stopColor="#ff9900" />
+              <stop offset="1" stopColor="#ff9900" stopOpacity="0" />
+            </linearGradient>
+          </defs>
+          <circle cx="349" cy="349" r="348" stroke="url(#lp-client-arc)" strokeWidth="1.2" vectorEffect="non-scaling-stroke" />
+        </svg>
 
         <div className="lp-client__steps" role="tablist" style={{ "--step": active } as CSSProperties}>
           {steps.map((step, i) => (
             <button
               aria-controls="client-phone"
               aria-selected={i === active}
-              className={`lp-client__step${i === active ? " is-active" : ""}`}
+              className={`lp-client__step lp-client__step--${i + 1}${i === active ? " is-active" : ""}`}
               key={step.label}
               onClick={() => go(i)}
               role="tab"
@@ -97,21 +101,28 @@ export function ClientShowcase({ signedIn }: { signedIn: boolean }) {
           ))}
         </div>
 
+        {/* Téléphone fixe : cadre, écran (recadré par le haut) et encoche par-dessus la barre d'état. */}
         <div className="lp-client__visual" id="client-phone" role="tabpanel">
-          <span aria-hidden="true" className="lp-client__square lp-client__square--1" />
-          <span aria-hidden="true" className="lp-client__square lp-client__square--2" />
-          <span aria-hidden="true" className="lp-client__square lp-client__square--3" />
-          {steps.slice(0, loaded + 1).map((step, i) => (
-            <Image
-              alt={i === active ? `Écran « ${step.label} » sur téléphone` : ""}
-              className={`lp-client__phone${i === active ? " is-active" : i === previous ? " is-before" : ""}`}
-              height={step.height}
-              key={step.image}
-              sizes="(max-width: 767px) 60vw, 360px"
-              src={step.image}
-              width={step.width}
-            />
-          ))}
+          <div className="lp-client__phone">
+            <div className="lp-client__screens">
+              {steps.slice(0, loaded + 1).map((step, i) => (
+                <Image
+                  alt={i === active ? `Écran « ${step.label} » sur téléphone` : ""}
+                  className={`lp-client__screen${i === active ? " is-active" : ""}`}
+                  height={step.height}
+                  key={step.image}
+                  sizes="(max-width: 767px) 64vw, 400px"
+                  src={step.image}
+                  width={step.width}
+                />
+              ))}
+              <span aria-hidden="true" className="lp-client__notch">
+                <i />
+                <i />
+                <i />
+              </span>
+            </div>
+          </div>
         </div>
       </div>
 

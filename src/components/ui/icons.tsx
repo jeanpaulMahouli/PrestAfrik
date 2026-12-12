@@ -36,6 +36,7 @@ export {
   ArrowUp,
   ArrowUpRight,
   Bell,
+  ImageSquare as ImageIcon,
   BellRinging as BellRing,
   Buildings as Building2,
   Camera,

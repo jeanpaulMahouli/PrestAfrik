@@ -34,7 +34,7 @@ export async function generateMetadata({ params }: PageProps<"/[slug]">): Promis
   const url = storePublicUrl(store.slug);
   const image = store.bannerUrl ?? store.logoUrl;
   return {
-    title: `${store.name}${store.city ? ` — Boutique en ligne à ${store.city}` : " — Boutique en ligne"}`,
+    title: `${store.name}${store.city ? ` : boutique en ligne à ${store.city}` : " : boutique en ligne"}`,
     description: storeSummary(store),
     alternates: { canonical: url },
     openGraph: {

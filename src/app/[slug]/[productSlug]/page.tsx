@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: PageProps<"/[slug]/[productSl
       siteName: store.name,
       locale: "fr_CM",
       url,
-      title: `${product.name} — ${formatXaf(currentPrice(product))}`,
+      title: `${product.name} : ${formatXaf(currentPrice(product))}`,
       description,
       ...(product.images.length ? { images: product.images.map((image) => ({ url: absoluteUrl(image.url), alt: image.altText ?? product.name })) } : {}),
     },

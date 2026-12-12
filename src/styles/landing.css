@@ -132,6 +132,13 @@
   margin-top: clamp(40px, 6.5vw, 125px);
 }
 
+/* Ordinateur : plus d'espace sur les côtés de toute la page. */
+@media (min-width: 1024px) {
+  .lp {
+    padding-inline: clamp(24px, 5vw, 120px);
+  }
+}
+
 /* Colonnes arrondies en dégradé (héros et dernier appel à l'action). */
 .lp-pillar {
   position: absolute;
@@ -207,23 +214,6 @@
   box-shadow:
     12px 16px 28px rgba(0, 0, 0, 0.22),
     inset 0 0 0 2px var(--lp-line);
-}
-
-.lp-btn__sparkles {
-  position: absolute;
-  right: 1.1em;
-  width: 1.15em;
-  height: 1.15em;
-}
-
-.lp-btn__sparkles path {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: lp-twinkle 2.4s ease-in-out infinite;
-}
-
-.lp-btn__sparkles .lp-sparkle-b {
-  animation-delay: -1.2s;
 }
 
 .lp-btn--secondary {
@@ -738,136 +728,161 @@
   margin-top: 18px;
 }
 
-/* ---------- 7. Tableau de bord ---------- */
-.lp-dashboard__frame {
-  position: relative;
-  z-index: 2;
-  display: grid;
-  max-width: 1620px;
+/* ---------- 6 bis. Vidéo de présentation ---------- */
+.lp-home-video__player {
   margin: 0 auto;
-  padding: clamp(5px, 0.6vw, 11px);
-  border-radius: var(--lp-radius-xl);
-  background: #fff;
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.04);
 }
 
-.lp-dashboard__shot {
-  grid-area: 1 / 1;
-  width: 100%;
-  border-radius: calc(var(--lp-radius-xl) - clamp(5px, 0.6vw, 11px));
-  opacity: 0;
-  transition: opacity 0.7s ease;
+/* Miniature claire : voile léger, comme la maquette. */
+.lp-home-video .lp-player__shade {
+  background: rgba(20, 20, 26, 0.06);
 }
 
-.lp-dashboard__shot.is-active {
-  opacity: 1;
+.lp-home-video .lp-player__cover:hover .lp-player__shade {
+  background: rgba(20, 20, 26, 0.04);
 }
 
-.lp-dashboard__cards {
+/* ---------- 7. Tableau de bord : cartes épinglées qui s'empilent ---------- */
+.lp-stack {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: clamp(14px, 1.35vw, 26px);
-  max-width: 1585px;
-  margin: clamp(32px, 2.9vw, 56px) auto 0;
+  gap: clamp(20px, 2vw, 40px);
+  max-width: 1840px;
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
 }
 
-.lp-feature {
-  display: flex;
-  flex-direction: column;
-  gap: clamp(16px, 1.9vw, 36px);
-  min-height: clamp(220px, 23vw, 441px);
-  padding: clamp(28px, 3.4vw, 66px) clamp(24px, 2.6vw, 50px);
-  border: 0;
+/* Chaque carte s'épingle un peu plus bas que la précédente : on devine la pile.
+   --cover (0 → 1, posé en JS) : la carte recule quand la suivante la recouvre. */
+.lp-stack__card {
+  --top: calc(clamp(16px, 4vh, 48px) + var(--i) * clamp(10px, 1.2vh, 18px));
+  position: sticky;
+  top: var(--top);
+  display: grid;
+  grid-template-columns: minmax(0, 28%) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  column-gap: clamp(24px, 4vw, 80px);
+  row-gap: clamp(20px, 2.2vw, 42px);
+  height: min(clamp(560px, 53vw, 1015px), calc(100svh - var(--top) - 16px));
+  padding: clamp(28px, 3.6vw, 70px) 0 0 clamp(24px, 4.5vw, 86px);
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 0.9);
   border-radius: var(--lp-radius-xl);
-  background: var(--lp-card);
-  text-align: left;
-  transition:
-    box-shadow 0.45s ease,
-    background-color 0.25s ease;
+  background:
+    radial-gradient(120% 90% at 0% 0%, #fdf3e1 0%, transparent 60%),
+    linear-gradient(160deg, #fef6e9 0%, #fffaf2 55%, #fff6ea 100%);
+  box-shadow: 0 -10px 40px rgb(120 70 0 / 0.06), 0 20px 50px rgb(120 70 0 / 0.06);
+  transform-origin: 50% 0;
+  scale: calc(1 - var(--cover, 0) * 0.06);
+  filter: brightness(calc(1 - var(--cover, 0) * 0.06));
 }
 
-.lp-feature:hover {
-  background: #f2f2f2;
-}
-
-.lp-feature.is-active {
-  box-shadow: 0 0 0 2px rgba(255, 153, 0, 0.75);
-}
-
-.lp-feature__title {
-  display: block;
-  font: 600 clamp(1.5rem, 2.35vw, 2.82rem) / 1.28 var(--lp-ui);
+.lp-stack__title {
+  grid-row: 1 / 3;
+  margin: 0;
+  font: 600 clamp(1.5rem, 2.1vw, 2.5rem) / 1.22 var(--lp-ui);
+  letter-spacing: -0.01em;
   text-transform: capitalize;
+  text-wrap: balance;
 }
 
-.lp-feature__text {
-  display: block;
+.lp-stack__text {
+  max-width: 40em;
+  margin: 0;
+  padding-right: clamp(24px, 4vw, 80px);
   color: var(--lp-ink-soft);
-  font: 300 clamp(1rem, 1.25vw, 1.5rem) / 1.42 var(--lp-text);
+  font: 300 clamp(0.95rem, 1.05vw, 1.3rem) / 1.5 var(--lp-text);
 }
 
-.lp-feature__text strong {
+.lp-stack__text strong {
   display: block;
+  margin-bottom: 0.25em;
+  color: rgb(0 0 0 / 0.75);
   font-weight: 500;
 }
 
-/* ---------- 8. Côté client ---------- */
-.lp-client__card {
+/* Capture : posée en bas à droite, coupée par le bord de la carte, liseré orange en haut à gauche. */
+.lp-stack__shot {
+  align-self: end;
+  min-height: 0;
+  height: 100%;
+  margin-left: calc(-1 * clamp(0px, 3.8vw, 74px));
+  overflow: hidden;
+  border: 2px solid rgb(255 153 0 / 0.35);
+  border-right: 0;
+  border-bottom: 0;
+  border-radius: clamp(18px, 2.7vw, 52px) 0 0 0;
+  background: #fff;
+  box-shadow: -10px -6px 40px rgb(120 70 0 / 0.06);
+}
+
+.lp-stack__shot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: left top;
+}
+
+/* WhatsApp : illustration centrée, plus étroite. */
+.lp-stack__card--last .lp-stack__shot {
+  margin-left: clamp(0px, 7vw, 140px);
+}
+
+.lp-stack__card--last .lp-stack__shot img {
+  object-position: center 30%;
+}
+
+/* ---------- 8. Côté client (maquette « Coté client ») ----------
+   Scène de 1160 × 860 unités de maquette : --u vaut une unité, tout suit la largeur de la scène. */
+.lp-client__stage {
+  --u: calc(100cqw / 1160);
   position: relative;
   container-type: inline-size;
-  max-width: 1396px;
-  aspect-ratio: 1396 / 779;
-  margin: 0 auto;
-  border-radius: var(--lp-radius-xl);
-  background: linear-gradient(328.4deg, var(--lp-peach), var(--lp-sand));
+  max-width: 1160px;
+  aspect-ratio: 1160 / 860;
+  margin: clamp(24px, 3vw, 60px) auto 0;
 }
 
-.lp-client__bg {
+/* Arc orange qui s'efface vers la droite ; les points des étapes sont posés dessus. */
+.lp-client__arc {
   position: absolute;
-  inset: 0;
-  overflow: hidden;
-  border-radius: inherit;
-}
-
-/* Trois cercles blancs concentriques, de plus en plus opaques vers le centre. */
-.lp-client__rings {
-  position: absolute;
-  left: 50.8%;
-  width: 110.8%;
-  aspect-ratio: 1;
-  margin-top: -27.2%;
-  border-radius: 50%;
-  background: radial-gradient(
-    circle closest-side,
-    rgba(255, 255, 255, 0.81) 44.2%,
-    rgba(255, 255, 255, 0.52) 44.2% 75.3%,
-    rgba(255, 255, 255, 0.2) 75.3%
-  );
+  left: calc(var(--u) * 40.5);
+  top: calc(var(--u) * 96.5);
+  width: calc(var(--u) * 698);
+  height: calc(var(--u) * 698);
+  pointer-events: none;
 }
 
 .lp-client__steps {
   position: absolute;
-  z-index: 1; /* au-dessus du calque du téléphone, pour rester cliquable */
-  left: 4.9cqw;
-  top: 11.5cqw;
-  display: flex;
-  flex-direction: column;
-  gap: 3.5cqw;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
 }
 
 .lp-client__step {
+  position: absolute;
   display: flex;
   align-items: center;
-  gap: 1.8cqw;
+  gap: calc(var(--u) * 32);
+  height: calc(var(--u) * 48);
   padding: 0;
   border: 0;
   background: none;
-  color: var(--lp-ink-faint);
-  font: 600 clamp(1.15rem, 2.67cqw, 2.33rem) / 1.2 var(--lp-ui);
+  color: rgb(0 0 0 / 0.3);
+  font: 600 max(1rem, calc(var(--u) * 38)) / 1.2 var(--lp-ui);
+  letter-spacing: -0.02em;
   text-align: left;
   text-transform: capitalize;
+  white-space: nowrap;
+  pointer-events: auto;
   transition: color 0.35s ease;
 }
+
+.lp-client__step--1 { left: calc(var(--u) * 93); top: calc(var(--u) * 213); }
+.lp-client__step--2 { left: calc(var(--u) * 27); top: calc(var(--u) * 352); }
+.lp-client__step--3 { left: calc(var(--u) * 24); top: calc(var(--u) * 491); }
+.lp-client__step--4 { left: calc(var(--u) * 86); top: calc(var(--u) * 630); }
 
 .lp-client__step:hover,
 .lp-client__step.is-active {
@@ -876,11 +891,11 @@
 
 .lp-client__dot {
   flex: none;
-  width: clamp(28px, 3.44cqw, 48px);
+  width: calc(var(--u) * 48);
   aspect-ratio: 1;
   border-radius: 50%;
-  background: #fff;
-  opacity: 0.3;
+  background: var(--lp-orange);
+  opacity: 0.45;
   transition: opacity 0.35s ease;
 }
 
@@ -891,47 +906,84 @@
 .lp-client__visual {
   position: absolute;
   inset: 0;
+  pointer-events: none;
 }
 
-.lp-client__square {
-  position: absolute;
-  width: 8.8cqw;
-  aspect-ratio: 1;
-  border-radius: 1.43cqw;
-  background: #fff;
-  box-shadow: var(--lp-shadow-float);
-  transform-origin: 0 0;
-}
-
-.lp-client__square--1 {
-  left: 55.7cqw;
-  top: 41cqw;
-  rotate: -59.5deg;
-}
-
-.lp-client__square--2 {
-  left: 85.2cqw;
-  top: 13.9cqw;
-  rotate: -35.3deg;
-}
-
-.lp-client__square--3 {
-  left: 54.9cqw;
-  top: 12.9cqw;
-  rotate: -46.7deg;
-}
-
+/* Téléphone fixe : cadre blanc, liseré gris clair, écran arrondi. */
 .lp-client__phone {
   position: absolute;
-  left: 62cqw;
-  top: 3cqw;
-  width: 27cqw;
-  opacity: 0;
-  transition: opacity 0.4s ease;
+  left: calc(var(--u) * 728.8);
+  top: calc(var(--u) * 33);
+  width: calc(var(--u) * 398.2);
+  padding: calc(var(--u) * 11);
+  border-radius: calc(var(--u) * 70);
+  background: #fff;
+  box-shadow:
+    inset 0 0 0 calc(var(--u) * 7) #fff,
+    inset 0 0 0 calc(var(--u) * 11) #f0f2f5,
+    0 30px 60px rgb(120 70 0 / 0.12);
+  pointer-events: auto;
 }
 
-.lp-client__phone.is-active {
+.lp-client__screens {
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  aspect-ratio: 375.67 / 768.13;
+  border-radius: calc(var(--u) * 60);
+  background: #fff;
+}
+
+/* Seul l'écran change, en fondu ; il est recadré par le haut comme dans la maquette. */
+.lp-client__screen {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+.lp-client__screen.is-active {
   opacity: 1;
+}
+
+/* Encoche : languette claire au centre du haut de l'écran, avec la pastille et les deux capteurs. */
+.lp-client__notch {
+  position: absolute;
+  left: 25.8%;
+  top: 0;
+  width: 48.7%;
+  height: calc(var(--u) * 33);
+  border-radius: 0 0 calc(var(--u) * 16) calc(var(--u) * 16);
+  background: #f7f7f7;
+}
+
+.lp-client__notch i {
+  position: absolute;
+  top: calc(var(--u) * 7.7);
+  width: calc(var(--u) * 15.6);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: rgb(35 31 32 / 0.2);
+}
+
+.lp-client__notch i:nth-child(1) {
+  left: calc(15% - var(--u) * 7.8);
+}
+
+.lp-client__notch i:nth-child(2) {
+  left: 25%;
+  top: calc(var(--u) * 9.6);
+  width: 49.7%;
+  height: calc(var(--u) * 12);
+  aspect-ratio: auto;
+  border-radius: 99px;
+}
+
+.lp-client__notch i:nth-child(3) {
+  left: calc(84.6% - var(--u) * 7.8);
 }
 
 /* ---------- 9. Témoignages ---------- */
@@ -940,23 +992,36 @@
 }
 
 .lp-testimonials__track {
+  --q-w: clamp(300px, 43.1vw, 828px);
+  --q-gap: clamp(14px, 1.25vw, 24px);
   display: flex;
   justify-content: center; /* les cartes voisines débordent de part et d'autre */
-  gap: clamp(14px, 1.25vw, 24px);
+  gap: var(--q-gap);
   margin-inline: calc(-1 * var(--lp-gutter));
 }
 
 .lp-quote {
-  flex: 0 0 clamp(300px, 43.1vw, 828px);
+  flex: 0 0 var(--q-w);
   min-height: clamp(320px, 26.5vw, 509px);
   margin: 0;
   padding: clamp(32px, 3.3vw, 64px) clamp(20px, 3vw, 56px);
   border-radius: var(--lp-radius-xl);
   background: var(--lp-card);
+  /* Toute la carte glisse horizontalement d'un cran (largeur + espace). */
+  translate: calc(var(--shift, 0) * -1 * (var(--q-w) + var(--q-gap))) 0;
+  transition:
+    translate 0.6s cubic-bezier(0.65, 0, 0.35, 1),
+    background-color 0.6s ease,
+    box-shadow 0.6s ease;
 }
 
 .lp-quote.is-current {
   background: linear-gradient(155.8deg, var(--lp-peach), var(--lp-sand));
+}
+
+/* Remise en place instantanée après un glissement : rien ne doit bouger à l'écran. */
+.lp-testimonials__track.is-resetting .lp-quote {
+  transition: none;
 }
 
 .lp-quote__body {
@@ -965,34 +1030,6 @@
   max-width: 34rem;
   margin: 0 auto;
   text-align: center;
-  transition:
-    transform 0.38s cubic-bezier(0.4, 0, 0.2, 1),
-    opacity 0.38s ease;
-}
-
-/* Changement de témoignage : le contenu sort vers le haut (ou le bas) puis revient. */
-.lp-testimonials__track.is-out-up .lp-quote__body {
-  transform: translateY(-1.6rem);
-  opacity: 0;
-}
-
-.lp-testimonials__track.is-out-down .lp-quote__body {
-  transform: translateY(1.6rem);
-  opacity: 0;
-}
-
-.lp-testimonials__track.is-in-up .lp-quote__body,
-.lp-testimonials__track.is-in-down .lp-quote__body {
-  opacity: 0;
-  transition: none;
-}
-
-.lp-testimonials__track.is-in-up .lp-quote__body {
-  transform: translateY(1.6rem);
-}
-
-.lp-testimonials__track.is-in-down .lp-quote__body {
-  transform: translateY(-1.6rem);
 }
 
 .lp-quote__photo {
@@ -1109,15 +1146,26 @@
   text-align: left;
 }
 
-.lp-faq__caret {
+.lp-faq__toggle {
   flex: none;
-  width: clamp(14px, 1.04vw, 20px);
+  width: clamp(20px, 1.4vw, 26px);
   color: var(--lp-navy);
+  transition: rotate 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Ouvert : la barre verticale se couche, le « + » devient « − ». */
+.lp-plus__vertical {
+  transform-box: fill-box;
+  transform-origin: center;
   transition: transform 0.45s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.lp-faq__item.is-open .lp-faq__caret {
-  transform: rotate(180deg);
+.lp-faq__item.is-open .lp-faq__toggle {
+  rotate: 180deg;
+}
+
+.lp-faq__item.is-open .lp-plus__vertical {
+  transform: rotate(90deg);
 }
 
 /* Tiroir : la hauteur passe de 0 à « auto » grâce à la grille (0fr → 1fr). */
@@ -1452,17 +1500,23 @@
 }
 
 @media (max-width: 1023px) {
-  .lp-dashboard__frame {
-    position: sticky;
-    top: 12px;
+  /* Cartes des fonctionnalités : titre, texte puis capture, les uns sous les autres. */
+  .lp-stack__card {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr);
+    row-gap: 14px;
+    height: min(clamp(520px, 120vw, 760px), calc(100svh - var(--top) - 16px));
+    padding-right: 0;
   }
 
-  .lp-dashboard__cards {
-    grid-template-columns: 1fr;
+  .lp-stack__title {
+    grid-row: auto;
+    padding-right: clamp(24px, 4.5vw, 86px);
   }
 
-  .lp-feature {
-    min-height: 0;
+  .lp-stack__shot,
+  .lp-stack__card--last .lp-stack__shot {
+    margin-left: 0;
   }
 
   .lp-footer {
@@ -1504,6 +1558,7 @@
 
   .lp-hero__actions .lp-btn--primary,
   .lp-cta__actions .lp-btn--primary {
+    order: -1; /* le bouton principal d'abord */
     width: min(100%, 360px);
   }
 }
@@ -1600,86 +1655,64 @@
     animation-duration: 35s;
   }
 
-  /* Côté client : étapes en bandeau glissant, téléphone dessous. */
-  .lp-client__card {
+  /* Côté client : étapes en bandeau glissant, téléphone fixe dessous (sans l'arc). */
+  .lp-client__stage {
     aspect-ratio: auto;
-    padding: 28px 0 0;
   }
 
-  .lp-client__rings {
-    left: 20%;
-    width: 160%;
-    margin-top: 30%;
+  .lp-client__arc {
+    display: none;
   }
 
   .lp-client__steps {
     position: relative;
-    left: auto;
-    top: auto;
-    flex-direction: row;
+    inset: auto;
+    display: flex;
     gap: 20px;
     padding: 0 24px;
     overflow: hidden;
   }
 
-  .lp-client__step {
+  .lp-client__step,
+  .lp-client__step--1,
+  .lp-client__step--2,
+  .lp-client__step--3,
+  .lp-client__step--4 {
+    position: relative;
+    left: auto;
+    top: auto;
     flex: 0 0 78%;
     gap: 14px;
-    font-size: 1.4rem;
+    height: auto;
+    font-size: 1.3rem;
     transform: translateX(calc(var(--step) * (-100% - 20px)));
     transition:
       color 0.35s ease,
       transform 0.55s cubic-bezier(0.4, 0, 0.2, 1);
   }
 
+  .lp-client__dot {
+    width: 28px;
+  }
+
   .lp-client__visual {
     position: relative;
     inset: auto;
-    display: grid;
-    justify-items: center;
     margin-top: 24px;
-    padding-bottom: 28px;
   }
 
   .lp-client__phone {
+    --u: calc(min(64vw, 300px) / 398.2);
     position: relative;
     left: auto;
     top: auto;
-    grid-area: 1 / 1;
-    width: 58%;
+    margin: 0 auto;
   }
 
-  .lp-client__square {
-    width: 18cqw;
-    border-radius: 4cqw;
-  }
-
-  .lp-client__square--1 {
-    left: 8cqw;
-    top: 80cqw;
-  }
-
-  .lp-client__square--2 {
-    left: 82cqw;
-    top: 30cqw;
-  }
-
-  .lp-client__square--3 {
-    left: 6cqw;
-    top: 28cqw;
-  }
-
-  /* Témoignages : une carte à la fois. */
+  /* Témoignages : la carte courante au centre, ses voisines dépassent à peine sur les bords. */
   .lp-testimonials__track {
-    margin-inline: 0;
-  }
-
-  .lp-quote {
-    flex-basis: 100%;
-  }
-
-  .lp-quote:not(.is-current) {
-    display: none;
+    --q-w: 84vw;
+    --q-gap: 12px;
   }
 
   .lp-testimonials__nav {
@@ -1852,126 +1885,6 @@
     width: 100%;
     border-width: 2px;
     font-size: 1rem;
-  }
-}
-
-/* ---------- Tableau de bord : fenêtre Windows ---------- */
-.lp .lp-dashboard__frame.lp-window {
-  display: block;
-  padding: 0;
-  overflow: hidden;
-  border: 1px solid rgba(0, 0, 38, 0.14);
-  border-radius: 10px;
-  background: #fff;
-  box-shadow:
-    0 30px 60px rgba(0, 0, 38, 0.16),
-    0 2px 6px rgba(0, 0, 38, 0.08);
-}
-
-.lp-window__bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: clamp(30px, 2.3vw, 40px);
-  padding-left: clamp(10px, 0.9vw, 16px);
-  border-bottom: 1px solid rgba(0, 0, 38, 0.08);
-  background: #f3f3f3;
-  user-select: none;
-}
-
-.lp-window__app {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-  color: #1f1f1f;
-  font: 400 clamp(0.72rem, 0.8vw, 0.875rem) / 1 var(--lp-ui);
-  white-space: nowrap;
-}
-
-.lp-window__app span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.lp-window__app img {
-  width: auto;
-  height: clamp(12px, 1vw, 16px);
-}
-
-.lp-window__controls {
-  display: flex;
-  align-self: stretch;
-}
-
-/* Les trois boutons de Windows 11 : réduire, agrandir, fermer (dessinés en CSS). */
-.lp-window__btn {
-  position: relative;
-  display: block;
-  width: clamp(36px, 3.2vw, 48px);
-}
-
-.lp-window__btn::before,
-.lp-window__btn::after {
-  position: absolute;
-  inset: 50% auto auto 50%;
-  content: "";
-  translate: -50% -50%;
-}
-
-.lp-window__btn--min::before {
-  width: 10px;
-  height: 1px;
-  background: #1f1f1f;
-}
-
-.lp-window__btn--max::before {
-  width: 9px;
-  height: 9px;
-  border: 1px solid #1f1f1f;
-  border-radius: 1px;
-}
-
-.lp-window__btn--close::before,
-.lp-window__btn--close::after {
-  width: 12px;
-  height: 1px;
-  background: #1f1f1f;
-  rotate: 45deg;
-}
-
-.lp-window__btn--close::after {
-  rotate: -45deg;
-}
-
-.lp-window__body {
-  display: grid;
-}
-
-.lp .lp-window .lp-dashboard__shot {
-  border-radius: 0;
-}
-
-/* ---------- Côté client : écrans qui glissent de droite à gauche toutes les 4 secondes ---------- */
-.lp-client__phone {
-  transform: translateX(18%);
-  transition:
-    opacity 0.7s ease,
-    transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.lp-client__phone.is-active {
-  transform: none;
-}
-
-.lp-client__phone.is-before {
-  transform: translateX(-18%);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .lp-client__phone,
-  .lp-client__phone.is-before {
-    transform: none;
   }
 }
 

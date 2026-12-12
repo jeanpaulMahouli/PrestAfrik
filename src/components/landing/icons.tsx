@@ -1,16 +1,6 @@
 // Icônes de la landing page (SVG simples, couleur héritée via currentColor).
 type IconProps = { className?: string };
 
-/** Deux étincelles : utilisées sur les boutons principaux. */
-export function SparklesIcon({ className }: IconProps) {
-  return (
-    <svg aria-hidden="true" className={className} fill="currentColor" viewBox="0 0 26 26">
-      <path className="lp-sparkle-a" d="M8.3 9.6c.3-.9 1.6-.9 1.9 0l1.6 4.4c.1.3.3.5.6.6l4.4 1.6c.9.3.9 1.6 0 1.9l-4.4 1.6c-.3.1-.5.3-.6.6l-1.6 4.4c-.3.9-1.6.9-1.9 0l-1.6-4.4c-.1-.3-.3-.5-.6-.6L1.7 18c-.9-.3-.9-1.6 0-1.9l4.4-1.6c.3-.1.5-.3.6-.6l1.6-4.3Z" />
-      <path className="lp-sparkle-b" d="M19.5 1.6c.3-.9 1.6-.9 1.9 0l.7 2c.1.3.3.5.6.6l2 .7c.9.3.9 1.6 0 1.9l-2 .7c-.3.1-.5.3-.6.6l-.7 2c-.3.9-1.6.9-1.9 0l-.7-2c-.1-.3-.3-.5-.6-.6l-2-.7c-.9-.3-.9-1.6 0-1.9l2-.7c.3-.1.5-.3.6-.6l.7-2Z" />
-    </svg>
-  );
-}
-
 /** Étoile à quatre branches (décor des sections orangées). */
 export function TwinkleIcon({ className }: IconProps) {
   return (
@@ -36,11 +26,12 @@ export function ArrowIcon({ className, direction = "right" }: IconProps & { dire
   );
 }
 
-/** Triangle plein pointant vers le bas (questions fréquentes). */
-export function CaretIcon({ className }: IconProps) {
+/** Plus qui devient moins (questions fréquentes) : la barre verticale se couche quand le tiroir s'ouvre. */
+export function PlusMinusIcon({ className }: IconProps) {
   return (
-    <svg aria-hidden="true" className={className} fill="currentColor" viewBox="0 0 20 15">
-      <path d="M9.2 14.6a1 1 0 0 0 1.6 0l9-13A1 1 0 0 0 19 0H1a1 1 0 0 0-.8 1.6l9 13Z" />
+    <svg aria-hidden="true" className={className} fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="2.4" viewBox="0 0 24 24">
+      <path d="M4 12h16" />
+      <path className="lp-plus__vertical" d="M12 4v16" />
     </svg>
   );
 }

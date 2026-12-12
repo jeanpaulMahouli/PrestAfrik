@@ -6,6 +6,7 @@ import { DashboardShowcase } from "@/components/landing/dashboard-showcase";
 import { Faq } from "@/components/landing/faq";
 import { FinalCta } from "@/components/landing/final-cta";
 import { Hero } from "@/components/landing/hero";
+import { HomeVideo } from "@/components/landing/home-video";
 import { Partners } from "@/components/landing/partners";
 import { SiteFooter } from "@/components/landing/site-footer";
 import { SupportWhatsapp } from "@/components/landing/support-whatsapp";
@@ -109,6 +110,7 @@ export default async function LandingPage() {
       <Hero signedIn={signedIn} />
       <main id="contenu">
         <Partners />
+        <HomeVideo />
         <DashboardShowcase />
         <ClientShowcase signedIn={signedIn} />
         <Testimonials />

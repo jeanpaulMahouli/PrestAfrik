@@ -2,7 +2,7 @@
 import { appBaseUrl } from "@/lib/urls";
 
 /** Image d'aperçu du site (WhatsApp, Facebook, Google…) : 1640 × 856. */
-export const sharePreviewImage = { url: "/brand/apercu-prestafrik.jpg", width: 1640, height: 856, alt: "PrestAfrik — votre boutique en ligne" };
+export const sharePreviewImage = { url: "/brand/apercu-prestafrik.jpg", width: 1640, height: 856, alt: "PrestAfrik : votre boutique en ligne" };
 
 /** Adresse complète d'un fichier ou d'une page (« /media/… » → « https://prestafrik.com/media/… »). */
 export function absoluteUrl(pathOrUrl: string) {

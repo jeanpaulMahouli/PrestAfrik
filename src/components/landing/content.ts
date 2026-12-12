@@ -38,7 +38,8 @@ export const hero = {
   subtitle:
     "Une boutique en ligne professionnelle, prête en 5 minutes depuis votre téléphone. Les commandes arrivent sur WhatsApp, le paiement se fait à la livraison.",
   primaryCta: { label: "Créer ma boutique", href: "/inscription" },
-  phoneScreen: "/landing/screens/hero-boutique.webp",
+  secondaryCta: { label: "Voir la vidéo (2 min)", href: "#video" },
+  phoneScreen: "/landing/screens/hero-boutique-v3.webp",
   /** Petites photos de la carte flottante à gauche du téléphone. */
   community: [
     "/landing/people/vendeur-1.webp",
@@ -110,28 +111,64 @@ export const comparison = {
   ],
 };
 
-export const dashboard = {
+/** Vidéo de présentation de l'accueil, juste après les boutiques : même vidéo que le premier onglet de la page Démo. */
+export const homeVideo = {
+  title: "Découvrez PrestAfrik en 2 min",
+  subtitle: "Tout savoir sur PrestAfrik, le SaaS qui simplifie votre commerce au quotidien.",
+  poster: "/landing/demo/miniature-accueil.webp",
+};
+
+export type DashboardFeature = { title: string; lead: string; text: string; image: string; width: number; height: number; alt: string };
+
+/** Fonctionnalités du tableau de bord : une carte par fonction, qui s'empilent au défilement (images dans public/landing/fonctionnalites/). */
+export const dashboard: { title: string; subtitle: string; features: DashboardFeature[] } = {
   title: "Tout ce dont votre boutique a besoin, réuni dans un seul tableau de bord",
-  subtitle:
-    "Commandes, produits, clients, livraisons et équipe : gérez tout depuis un seul espace, sur ordinateur comme sur téléphone. Vous savez toujours où vous en êtes, sans tableur ni carnet.",
+  subtitle: "Fini le carnet et les captures d’écran : commandes, produits, clients et équipe se gèrent au même endroit, sur ordinateur comme sur téléphone.",
   features: [
     {
       title: "Tableau de bord",
-      lead: "Un coup d’œil, chaque matin",
-      text: "Nouvelles commandes à valider, argent reçu, produits épuisés : tout ce qui compte est sur la première page.",
-      image: "/landing/dashboard/accueil-v2.webp",
+      lead: "Tout ce qui compte, en un coup d’œil.",
+      text: "Commandes à valider, argent encaissé, visites, produits épuisés : chaque matin, vous savez où en est votre boutique, sans rien calculer.",
+      image: "/landing/fonctionnalites/tableau-de-bord.webp",
+      width: 1892,
+      height: 902,
+      alt: "Page d’accueil du tableau de bord PrestAfrik : commandes, argent encaissé, visites et graphiques",
     },
     {
-      title: "Commandes",
-      lead: "Trois boutons, pas plus",
-      text: "Continuer sur WhatsApp, Valider la commande ou Voir la commande en détail. Pas d’étapes compliquées : la commande est nouvelle, validée ou annulée.",
-      image: "/landing/dashboard/commandes-v2.webp",
+      title: "Vos produits et articles faciles à gérer",
+      lead: "Une photo suffit, l’IA s’occupe du reste.",
+      text: "Importez la photo de votre article : l’IA de PrestAfrik propose un nom vendeur, rédige la description et choisit la bonne catégorie. Vous relisez, vous publiez.",
+      image: "/landing/fonctionnalites/produits.webp",
+      width: 1516,
+      height: 716,
+      alt: "Formulaire « Ajouter un produit » avec photos et remplissage par l’IA",
     },
     {
-      title: "Argent reçu",
-      lead: "",
-      text: "Chaque commande validée est comptée automatiquement, jour après jour.",
-      image: "/landing/dashboard/argent-v2.webp",
+      title: "Laissez vos clients parler de vos produits",
+      lead: "Vos clients satisfaits vendent pour vous.",
+      text: "Après chaque commande, vos clients notent vos articles. Les avis s’affichent sur votre boutique et rassurent les nouveaux acheteurs avant qu’ils commandent.",
+      image: "/landing/fonctionnalites/avis-clients.webp",
+      width: 1506,
+      height: 672,
+      alt: "Bloc des avis clients : note moyenne, répartition des notes et commentaire",
+    },
+    {
+      title: "Gérez votre boutique en équipe",
+      lead: "Vendez à plusieurs, gardez la main.",
+      text: "Invitez vos collaborateurs et donnez à chacun le bon rôle : gestionnaire ou préparateur de commandes. Chacun voit ce dont il a besoin, vous restez propriétaire de tout.",
+      image: "/landing/fonctionnalites/equipe.webp",
+      width: 1420,
+      height: 622,
+      alt: "Tableau des droits : propriétaire, gestionnaire et préparateur de commandes",
+    },
+    {
+      title: "Discutez directement avec votre client",
+      lead: "Vos clients, en direct, sans intermédiaire.",
+      text: "Chaque commande arrive sur votre WhatsApp avec le détail et le total. Vous confirmez en un message, le client paie à la livraison : zéro commission sur vos ventes.",
+      image: "/landing/fonctionnalites/whatsapp.webp",
+      width: 1575,
+      height: 1080,
+      alt: "",
     },
   ],
 };
@@ -139,13 +176,13 @@ export const dashboard = {
 export const clientSide = {
   title: "Côté client : simple, rapide, adapté",
   subtitle:
-    "Vos clients achètent sur leur téléphone. Votre boutique aussi est faite pour ça. Pas d’application à télécharger, pas de paiement en ligne : ils paient à la livraison, en toute confiance.",
+    "Vos clients achètent depuis leur téléphone, et votre boutique est faite pour ça. Pas d’application à télécharger, pas de paiement en ligne : ils commandent simplement et paient à la livraison, en toute confiance.",
   steps: [
-    // Captures compressées par Cloudinary (WebP 720 px de large, transparence gardée).
-    { label: "Votre boutique", image: "/landing/screens/telephone-1-boutique-v2.webp", width: 720, height: 1495 },
-    { label: "Détail produit", image: "/landing/screens/telephone-2-detail-v2.webp", width: 720, height: 1495 },
-    { label: "Commande en 1 minute", image: "/landing/screens/telephone-3-commande-v2.webp", width: 720, height: 1495 },
-    { label: "Suivez vos commandes", image: "/landing/screens/telephone-4-suivi-v2.webp", width: 720, height: 1495 },
+    // Écrans seuls (sans cadre) : le téléphone est dessiné en CSS autour.
+    { label: "Votre boutique", image: "/landing/client/boutique.webp", width: 720, height: 1558 },
+    { label: "Détail produit", image: "/landing/client/detail.webp", width: 720, height: 1558 },
+    { label: "Commande en 1 minute", image: "/landing/client/commande.webp", width: 720, height: 1558 },
+    { label: "Suivi rapide", image: "/landing/client/suivi.webp", width: 720, height: 1558 },
   ],
   cta: { label: "Créer ma boutique", href: "/inscription" },
 };
@@ -200,9 +237,24 @@ export const faq = {
   title: "Questions fréquentes",
   items: [
     {
+      question: "Qu’est-ce que PrestAfrik ?",
+      answer:
+        "PrestAfrik est une plateforme qui permet aux commerçants du Cameroun et de la zone CEMAC de créer leur boutique en ligne en quelques minutes. Vos clients choisissent leurs articles, commandent sans créer de compte, vous recevez la commande sur WhatsApp et ils paient à la livraison.",
+    },
+    {
       question: "Combien coûte PrestAfrik ?",
       // Montants lus dans config/pricing.ts : la FAQ suit toujours la page Tarifs.
       answer: `${trialLabel}. Ensuite : ${pricingPlans.map((plan) => `${plan.name} à ${fcfa(plan.monthlyXaf)} par mois (ou ${fcfa(plan.yearlyXaf)} par an)`).join(", ")}. Sans engagement. Pendant le lancement, PrestAfrik reste gratuit. Détail des offres sur la page Tarifs.`,
+    },
+    {
+      question: "Faut-il des compétences techniques ?",
+      answer:
+        "Non. Si vous savez envoyer une photo sur WhatsApp, vous savez utiliser PrestAfrik. L’assistant vous guide pour créer la boutique, et l’IA vous aide à rédiger le nom et la description de vos produits.",
+    },
+    {
+      question: "Puis-je tout gérer depuis mon téléphone ?",
+      answer:
+        "Oui. La boutique, les produits, les commandes et l’équipe se gèrent depuis votre téléphone comme depuis un ordinateur. Vous pouvez aussi installer PrestAfrik sur l’écran d’accueil de votre téléphone, comme une application.",
     },
     {
       question: "Mes clients doivent-ils créer un compte ?",
