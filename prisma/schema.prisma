@@ -364,11 +364,14 @@ model Store {
   tiktokUrl          String?                @db.VarChar(300)
   youtubeUrl         String?                @db.VarChar(300)
   xUrl               String?                @db.VarChar(300)
-  /// Assistant IA : crédits du mois (null = 5 par défaut) et crédits bonus restants (Administration → Crédits IA).
+  /// Assistant IA : crédits du mois (null = 25 par défaut) et crédits bonus restants (Administration → Crédits IA).
   aiMonthlyCredits   Int?
   aiBonusCredits     Int                    @default(0)
   aiCreditUses       AiCreditUse[]
   aiCreditGrants     AiCreditGrant[]
+  /// Boutique de confiance : vérifiée par l'équipe PrestAfrik (badge sur ses produits) ; null sinon.
+  verifiedAt         DateTime?
+  verifications      StoreVerification[]
   createdAt          DateTime               @default(now())
   updatedAt          DateTime               @updatedAt
   memberships        StoreMembership[]
@@ -1562,4 +1565,47 @@ model AiCreditGrant {
   store     Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
 
   @@index([storeId, createdAt])
+}
+
+enum StoreVerificationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+/// Demande « Vérifier ma boutique » : informations du vendeur et documents légaux, relus par l'équipe.
+model StoreVerification {
+  id                 String                      @id @default(cuid())
+  storeId            String
+  store              Store                       @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  status             StoreVerificationStatus     @default(PENDING)
+  /// Nom du responsable ou de l'entreprise, tel qu'il figure sur les documents.
+  legalName          String                      @db.VarChar(120)
+  /// Numéro du registre du commerce (RCCM) ou numéro d'identifiant unique (NIU), facultatif.
+  registrationNumber String?                     @db.VarChar(60)
+  message            String?                     @db.VarChar(500)
+  /// Motif du refus, montré au vendeur.
+  reviewNote         String?                     @db.VarChar(300)
+  submittedById      String?
+  reviewedAt         DateTime?
+  createdAt          DateTime                    @default(now())
+  updatedAt          DateTime                    @updatedAt
+  documents          StoreVerificationDocument[]
+
+  @@index([storeId, createdAt])
+  @@index([status, createdAt])
+}
+
+/// Document légal (PDF ou image) : gardé en base, jamais public, lu seulement par l'administration.
+model StoreVerificationDocument {
+  id             String            @id @default(cuid())
+  verificationId String
+  verification   StoreVerification @relation(fields: [verificationId], references: [id], onDelete: Cascade)
+  fileName       String            @db.VarChar(160)
+  contentType    String            @db.VarChar(60)
+  size           Int
+  data           Bytes
+  createdAt      DateTime          @default(now())
+
+  @@index([verificationId])
 }

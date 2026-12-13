@@ -5,6 +5,7 @@ const sections = [
   { href: "/dashboard/boutique/pages", label: "Pages" },
   { href: "/dashboard/boutique/whatsapp", label: "Messages WhatsApp" },
   { href: "/dashboard/boutique/assistant", label: "Assistant WhatsApp" },
+  { href: "/dashboard/boutique/verification", label: "Vérifier ma boutique" },
 ] as const;
 
 /** Sous-navigation de « Ma boutique ». */

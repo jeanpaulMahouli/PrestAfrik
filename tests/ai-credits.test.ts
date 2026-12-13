@@ -2,11 +2,11 @@ import { describe, expect, it } from "vitest";
 import { aiCreditBalance, monthStart, nextCreditSource, nextMonthStart } from "../src/modules/ai-credits/rules";
 
 describe("crédits IA", () => {
-  it("donne 5 crédits par mois par défaut, puis les bonus", () => {
-    expect(aiCreditBalance({ monthlyAllowance: null, usedThisMonth: 2, bonus: 0 })).toEqual({ allowance: 5, monthly: 3, bonus: 0, total: 3 });
-    expect(nextCreditSource({ monthlyAllowance: null, usedThisMonth: 4, bonus: 3 })).toBe("MONTHLY");
-    expect(nextCreditSource({ monthlyAllowance: null, usedThisMonth: 5, bonus: 3 })).toBe("BONUS");
-    expect(nextCreditSource({ monthlyAllowance: null, usedThisMonth: 5, bonus: 0 })).toBeNull();
+  it("donne 25 crédits par mois par défaut, puis les bonus", () => {
+    expect(aiCreditBalance({ monthlyAllowance: null, usedThisMonth: 2, bonus: 0 })).toEqual({ allowance: 25, monthly: 23, bonus: 0, total: 23 });
+    expect(nextCreditSource({ monthlyAllowance: null, usedThisMonth: 24, bonus: 3 })).toBe("MONTHLY");
+    expect(nextCreditSource({ monthlyAllowance: null, usedThisMonth: 25, bonus: 3 })).toBe("BONUS");
+    expect(nextCreditSource({ monthlyAllowance: null, usedThisMonth: 25, bonus: 0 })).toBeNull();
   });
 
   it("respecte le réglage de l'administration (0 coupe les crédits du mois)", () => {

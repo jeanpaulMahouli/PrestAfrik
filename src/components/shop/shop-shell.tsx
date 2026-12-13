@@ -15,7 +15,6 @@ import { marketplaceAds, slotAd } from "@/config/marketplace-ads";
 import { getShopAnnouncements } from "@/modules/announcements/queries";
 import type { ShopScope } from "@/modules/marketplace/country";
 import type { ShopCategory } from "@/modules/marketplace/shop";
-import { CityPicker } from "./city-picker";
 import { CartLink } from "./market-cart";
 import { ShopAssistant } from "./shop-assistant";
 import { MegaMenu, type MegaCategory } from "./shop-mega-menu";
@@ -50,13 +49,12 @@ const rubriques: Rubrique[] = [
 
 /**
  * Cadre de la marketplace, au design des boutiques publiques (blanc, noir, cartes gris clair) : bandeau
- * publicitaire (textes qui défilent), en-tête (logo, « Livrer à », recherche, panier, « Devenir vendeur »),
- * barre de navigation (grand menu des catégories et raccourcis), puis pied de page noir et assistant.
+ * publicitaire (textes qui défilent), en-tête (logo, catégories, recherche, panier, « Devenir vendeur »),
+ * barre de navigation (raccourcis), puis pied de page noir et assistant.
  * En-tête et barre de navigation forment un seul bloc collant en haut de l'écran.
  */
 export async function ShopShell({
   categories,
-  scope,
   ticker = [],
   tickerSeconds = 4,
   active,
@@ -107,7 +105,8 @@ export async function ShopShell({
             <a aria-label="PrestAfrik, accueil de la marketplace" className="shop-logo" href={shopUrl("/")}>
               <Image alt="" height={40} priority src="/brand/logo-prestafrik.png" width={73} />
             </a>
-            <CityPicker current={scope.city?.name ?? null} label="Livrer à" />
+            {/* Catégories à côté de la recherche. */}
+            <MegaMenu active={active} ad={menuAd} allHref={shopUrl("/recherche")} categories={megaCategories} />
             <VendorSearch bare className="shop-search" defaultValue={query ?? ""} withProducts placeholder="Rechercher un produit, une boutique…" resultsPath={shopUrl("/recherche")} />
             <CartLink href={shopUrl("/panier")} />
             <a className="sx-btn sx-btn-primary shop-header-cta" data-emplacement="en-tete" href={signupHref()}>
@@ -119,7 +118,6 @@ export async function ShopShell({
 
         <nav aria-label="Raccourcis" className="shop-rubriques">
           <div className="sx-wrap sx-nav-row">
-            <MegaMenu active={active} ad={menuAd} allHref={shopUrl("/recherche")} categories={megaCategories} />
             <ul className="sx-nav-links">
               {rubriques.map(({ id, href, label, icon: Icon }) => (
                 <li key={id}>

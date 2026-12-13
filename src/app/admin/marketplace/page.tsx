@@ -1,5 +1,5 @@
 import "@/styles/admin-content.css";
-import { ArrowDown, ArrowUp, BadgePercent, Crown, ExternalLink, Eye, EyeOff, LayoutGrid, Megaphone, Plus, Search, Sparkles, Store, Timer, Trash2, Zap, type AppIcon } from "@/components/ui/icons";
+import { ArrowDown, ArrowUp, BadgeCheck, BadgePercent, FileText, Crown, ExternalLink, Eye, EyeOff, LayoutGrid, Megaphone, Plus, Search, Sparkles, Store, Timer, Trash2, Zap, type AppIcon } from "@/components/ui/icons";
 import Link from "next/link";
 import { AdminFeedback } from "@/components/admin/admin-feedback";
 import { AutoSubmitFile } from "@/components/admin/auto-submit-file";
@@ -14,6 +14,7 @@ import { requirePlatformAdmin } from "@/modules/admin/context";
 import { getShopTickerSeconds } from "@/modules/announcements/queries";
 import { addMarketplacePick, moveMarketplacePick, removeMarketplacePick, setStoreExcluded, setStoreFeatured } from "@/modules/marketplace/picks-actions";
 import { getMarketplacePicks, marketplaceProductPath } from "@/modules/marketplace/shop";
+import { approveStoreVerification, rejectStoreVerification, setStoreTrusted } from "@/modules/stores/verification-actions";
 import { addTicker, removeCategoryImage, removeTicker, setCategoryImage, setTickerSeconds, toggleTicker } from "@/modules/marketplace/visuals-actions";
 
 export const metadata = { title: "Marketplace" };
@@ -28,6 +29,7 @@ const sections: Record<"DEAL_LEAD" | "FLASH" | "EXCLUSIVE" | "FEATURED_STORE", {
 const tabs = {
   "mises-en-avant": { label: "Mises en avant", icon: Sparkles },
   boutiques: { label: "Boutiques", icon: Store },
+  confiance: { label: "Boutiques de confiance", icon: BadgeCheck },
   bandeau: { label: "Bandeau publicitaire", icon: Megaphone },
   categories: { label: "Catégories", icon: LayoutGrid },
 } as const;
@@ -55,10 +57,28 @@ export default async function AdminMarketplacePage({ searchParams }: PageProps<"
           where: { isPublished: true, suspendedAt: null, ...(search ? { OR: [{ name: { contains: search, mode: "insensitive" } }, { slug: { contains: search.toLowerCase() } }] } : {}) },
           orderBy: { name: "asc" },
           take: 60,
-          select: { id: true, name: true, slug: true, city: true, activity: { select: { label: true } }, _count: { select: { products: { where: { status: "ACTIVE", archivedAt: null } } } } },
+          select: { id: true, name: true, slug: true, city: true, verifiedAt: true, activity: { select: { label: true } }, _count: { select: { products: { where: { status: "ACTIVE", archivedAt: null } } } } },
         })
       : [];
-  const counts: Record<Tab, number> = { "mises-en-avant": picks.filter((pick) => pick.section !== "EXCLUDED_STORE").length, boutiques: excluded.size, bandeau: tickers.length, categories: activities.filter((activity) => activity.imageUrl).length };
+  // Onglet Boutiques de confiance : demandes à relire, puis boutiques déjà vérifiées.
+  const [pendingVerifications, trustedStores] = await Promise.all([
+    prisma.storeVerification.findMany({
+      where: { status: "PENDING" },
+      orderBy: { createdAt: "asc" },
+      take: 50,
+      select: {
+        id: true,
+        legalName: true,
+        registrationNumber: true,
+        message: true,
+        createdAt: true,
+        store: { select: { name: true, slug: true, city: true } },
+        documents: { orderBy: { createdAt: "asc" }, select: { id: true, fileName: true, contentType: true, size: true } },
+      },
+    }),
+    tab === "confiance" ? prisma.store.findMany({ where: { verifiedAt: { not: null } }, orderBy: { verifiedAt: "desc" }, take: 200, select: { id: true, name: true, slug: true, city: true, verifiedAt: true } }) : Promise.resolve([]),
+  ]);
+  const counts: Record<Tab, number> = { "mises-en-avant": picks.filter((pick) => pick.section !== "EXCLUDED_STORE").length, confiance: pendingVerifications.length, boutiques: excluded.size, bandeau: tickers.length, categories: activities.filter((activity) => activity.imageUrl).length };
 
   return (
     <>
@@ -214,6 +234,14 @@ export default async function AdminMarketplacePage({ searchParams }: PageProps<"
                     </span>
                     {isExcluded && <Badge tone="neutral">Exclue</Badge>}
                     {isFeatured && <Badge tone="success">À la une</Badge>}
+                    {store.verifiedAt && <Badge tone="info">De confiance</Badge>}
+                    <form action={setStoreTrusted}>
+                      <input name="storeId" type="hidden" value={store.id} />
+                      <input name="trusted" type="hidden" value={store.verifiedAt ? "0" : "1"} />
+                      <SubmitButton className="btn btn-secondary" pendingLabel="…">
+                        {store.verifiedAt ? "Retirer la confiance" : "Marquer de confiance"}
+                      </SubmitButton>
+                    </form>
                     {!isExcluded && (
                       <form action={setStoreFeatured}>
                         <input name="storeId" type="hidden" value={store.id} />
@@ -239,6 +267,132 @@ export default async function AdminMarketplacePage({ searchParams }: PageProps<"
           )}
           {stores.length === 60 && <p className="v-small v-muted">60 premières : affinez la recherche.</p>}
         </section>
+      )}
+
+      {tab === "confiance" && (
+        <div className="ann-groups">
+          <section aria-labelledby="confiance-demandes" className="v-card ann-group">
+            <header className="ann-group-head">
+              <span aria-hidden="true" className="ann-group-icon">
+                <BadgeCheck size={20} />
+              </span>
+              <div>
+                <h2 id="confiance-demandes">Demandes de vérification</h2>
+                <p>Relisez les documents, puis validez : le badge « Boutique de confiance » s’affiche sur tous les produits de la boutique.</p>
+              </div>
+            </header>
+            {pendingVerifications.length ? (
+              <ul className="mkt-verif-list">
+                {pendingVerifications.map((request) => (
+                  <li className="mkt-verif" key={request.id}>
+                    <div className="mkt-verif-head">
+                      <strong>
+                        {request.store.name}{" "}
+                        <a aria-label="Ouvrir la boutique dans un nouvel onglet" href={storePublicUrl(request.store.slug)} rel="noopener noreferrer" target="_blank">
+                          <ExternalLink aria-hidden="true" size={13} />
+                        </a>
+                      </strong>
+                      <small>
+                        {[request.store.city, `envoyée le ${formatDateTime(request.createdAt)}`].filter(Boolean).join(" · ")}
+                      </small>
+                    </div>
+                    <dl className="mkt-verif-facts">
+                      <div>
+                        <dt>Responsable ou entreprise</dt>
+                        <dd>{request.legalName}</dd>
+                      </div>
+                      {request.registrationNumber && (
+                        <div>
+                          <dt>RCCM ou NIU</dt>
+                          <dd>{request.registrationNumber}</dd>
+                        </div>
+                      )}
+                      {request.message && (
+                        <div>
+                          <dt>Message</dt>
+                          <dd>{request.message}</dd>
+                        </div>
+                      )}
+                    </dl>
+                    <ul className="mkt-verif-docs">
+                      {request.documents.map((document) => (
+                        <li key={document.id}>
+                          <a href={`/api/admin/verification/${document.id}`} rel="noopener noreferrer" target="_blank">
+                            <FileText aria-hidden="true" size={16} /> {document.fileName}
+                          </a>
+                          <small>
+                            {document.contentType === "application/pdf" ? "PDF" : "Photo"} · {Math.max(1, Math.round(document.size / 1024))} Ko
+                          </small>
+                        </li>
+                      ))}
+                    </ul>
+                    <div className="mkt-verif-actions">
+                      <form action={approveStoreVerification}>
+                        <input name="verificationId" type="hidden" value={request.id} />
+                        <SubmitButton className="btn btn-primary" pendingLabel="Validation…">
+                          Valider : boutique de confiance
+                        </SubmitButton>
+                      </form>
+                      <details className="ann-add">
+                        <summary className="btn btn-secondary">Refuser</summary>
+                        <form action={rejectStoreVerification} className="ann-add-form">
+                          <input name="verificationId" type="hidden" value={request.id} />
+                          <label className="v-field">
+                            Motif du refus (le vendeur le verra)
+                            <input maxLength={300} minLength={3} name="reason" placeholder="Ex. pièce d’identité illisible" required />
+                          </label>
+                          <SubmitButton className="btn btn-danger" pendingLabel="Envoi…">
+                            Refuser la demande
+                          </SubmitButton>
+                        </form>
+                      </details>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="v-muted">Aucune demande en attente.</p>
+            )}
+          </section>
+
+          <section aria-labelledby="confiance-liste" className="v-card ann-group">
+            <header className="ann-group-head">
+              <span aria-hidden="true" className="ann-group-icon">
+                <Store size={20} />
+              </span>
+              <div>
+                <h2 id="confiance-liste">Boutiques de confiance</h2>
+                <p>Pour en ajouter une sans demande, utilisez l’onglet Boutiques.</p>
+              </div>
+            </header>
+            {trustedStores.length ? (
+              <ul className="mkt-ticker-list">
+                {trustedStores.map((store) => (
+                  <li key={store.id}>
+                    <span className="mkt-ticker-text">
+                      <strong>
+                        {store.name}{" "}
+                        <a aria-label="Ouvrir la boutique dans un nouvel onglet" href={storePublicUrl(store.slug)} rel="noopener noreferrer" target="_blank">
+                          <ExternalLink aria-hidden="true" size={13} />
+                        </a>
+                      </strong>
+                      <small>{[store.city, store.verifiedAt ? `vérifiée le ${formatDateTime(store.verifiedAt)}` : null].filter(Boolean).join(" · ")}</small>
+                    </span>
+                    <form action={setStoreTrusted}>
+                      <input name="storeId" type="hidden" value={store.id} />
+                      <input name="trusted" type="hidden" value="0" />
+                      <SubmitButton className="btn btn-secondary" pendingLabel="…">
+                        Retirer la confiance
+                      </SubmitButton>
+                    </form>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="v-muted">Aucune boutique de confiance pour le moment.</p>
+            )}
+          </section>
+        </div>
       )}
 
       {tab === "bandeau" && (

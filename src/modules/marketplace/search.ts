@@ -51,6 +51,8 @@ export type SearchableStore = {
   activitySlug: string | null;
   description: string | null;
   logoUrl: string | null;
+  /** Boutique de confiance : vérifiée par l'équipe PrestAfrik (badge sur ses produits). */
+  verified: boolean;
   createdAt: Date;
   /** Texte normalisé de chaque champ, calculé une fois au chargement. */
   haystack: { name: string; city: string; activity: string; description: string };
@@ -87,7 +89,7 @@ export async function loadIndex(): Promise<SearchableStore[]> {
   if (cache && Date.now() - cache.at < cacheTtlMs) return cache.stores.filter((store) => !hidden.has(store.id));
   const rows = await prisma.store.findMany({
     where: { isPublished: true, suspendedAt: null },
-    select: { id: true, name: true, slug: true, city: true, country: true, description: true, logoUrl: true, createdAt: true, activityOther: true, activity: { select: { label: true, slug: true } } },
+    select: { id: true, name: true, slug: true, city: true, country: true, description: true, logoUrl: true, verifiedAt: true, createdAt: true, activityOther: true, activity: { select: { label: true, slug: true } } },
   });
   const stores = rows.map((row) => {
     const activity = row.activity?.label ?? row.activityOther ?? null;
@@ -101,6 +103,7 @@ export async function loadIndex(): Promise<SearchableStore[]> {
       activitySlug: row.activity?.slug ?? null,
       description: row.description,
       logoUrl: row.logoUrl,
+      verified: row.verifiedAt !== null,
       createdAt: row.createdAt,
       haystack: {
         name: normalizeForSearch(row.name),

@@ -22,6 +22,7 @@ const successMessages: Record<string, string> = {
   brouillon: "Votre boutique est en brouillon : elle n’est plus visible par vos clients.",
   couleurs: "Les couleurs PrestAfrik sont rétablies.",
   "logo-retire": "Logo retiré : les initiales de votre boutique sont affichées.",
+  "couverture-retiree": "Couverture supprimée : votre boutique affiche l’image par défaut.",
 };
 
 export default async function StoreSettingsPage({ searchParams }: PageProps<"/dashboard/boutique">) {

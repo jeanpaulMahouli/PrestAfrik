@@ -345,3 +345,30 @@ html[data-clavier="ouvert"] .combobox-popup {
   bottom: var(--clavier-hauteur, 0px);
   max-height: calc(100dvh - var(--clavier-hauteur, 0px) - 1rem);
 }
+
+/* Badge « Boutique de confiance » (boutique vérifiée par l'équipe PrestAfrik) : cartes et fiches produit. */
+.trust-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: #1570ef;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.2;
+  vertical-align: middle;
+}
+
+.trust-badge svg {
+  flex: none;
+}
+
+.trust-badge--compact {
+  margin-left: 0.25rem;
+}
+
+.sf-trust {
+  margin-top: -0.25rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  background: #eaf2ff;
+}

@@ -90,6 +90,7 @@ export default async function PublicProductPage({
     <>
       {!store.isPreview && <script dangerouslySetInnerHTML={jsonLd(structuredData)} type="application/ld+json" />}
       <ProductDetail
+            verified={Boolean(store.verifiedAt)}
         canOrder={!store.isPreview && !store.subscriptionPaused}
         listing={
           product.listingType

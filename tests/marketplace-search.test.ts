@@ -15,6 +15,7 @@ const store = (name: string, city: string, activity = "", description = "") => (
   activitySlug: null,
   description,
   logoUrl: null,
+  verified: false,
   createdAt: new Date(),
   haystack: { name: normalizeForSearch(name), city: normalizeForSearch(`${city} Cameroun`), activity: normalizeForSearch(activity), description: normalizeForSearch(description) },
 });

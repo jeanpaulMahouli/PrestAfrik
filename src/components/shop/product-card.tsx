@@ -1,5 +1,6 @@
 import { Eye, Fire, Star, Storefront } from "@phosphor-icons/react/ssr";
 import { formatXaf } from "@/modules/catalog/format";
+import { TrustBadge } from "@/components/ui/trust-badge";
 import type { ShopProduct } from "@/modules/marketplace/shop";
 
 /** Note sur 5 en étoiles, avec le nombre d'avis (seulement quand des avis approuvés existent). */
@@ -69,7 +70,10 @@ export function ShopProductCard({ product, variant, priority }: { product: ShopP
             <Fire aria-hidden="true" size={14} /> Plus que {product.stockLeft}
           </span>
         )}
-        <span className="shop-card-store">{product.store.name}</span>
+        <span className="shop-card-store">
+          {product.store.name}
+          {product.store.verified && <TrustBadge compact />}
+        </span>
       </span>
     </article>
   );

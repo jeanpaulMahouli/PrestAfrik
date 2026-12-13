@@ -8,7 +8,7 @@ import type { CompletionStep, ProductNotice } from "@/modules/catalog/product-no
 
 export type AiSuggestion = { name: string; description: string; category?: string | null };
 
-/** Crédits IA restants de la boutique (5 par mois, puis les bonus de l'administration). */
+/** Crédits IA restants de la boutique (25 par mois, puis les bonus de l'administration). */
 export type AiCreditsInfo = { total: number; monthly: number; bonus: number; allowance: number; renewsAt: string };
 
 /** Erreur de l'assistant, avec le solde de crédits quand le serveur l'a renvoyé. */

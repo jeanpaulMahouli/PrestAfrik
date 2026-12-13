@@ -14,6 +14,7 @@ import { useStoreHref } from "@/components/storefront/store-links";
 import { WhatsAppIcon } from "@/components/ui/whatsapp-icon";
 import { rememberCartStore, type CartStore } from "@/components/shop/market-cart";
 import { ProductShare } from "@/components/storefront/product-share";
+import { TrustBadge } from "@/components/ui/trust-badge";
 
 type ProductDetailProps = {
   storeSlug: string;
@@ -27,6 +28,8 @@ type ProductDetailProps = {
   children?: ReactNode;
   /** Immobilier : « À louer / À vendre », période du loyer et caractéristiques du bien. */
   listing?: { label: string | null; suffix: string; facts: { key: string; label: string; value: string }[] } | null;
+  /** Boutique de confiance : badge sous le nom du produit. */
+  verified?: boolean;
   /**
    * Marketplace : même fiche que la boutique, avec ses propres liens (accueil et commande de la marketplace),
    * le fil d'Ariane, la boutique retenue pour le panier, le vendeur et le partage.
@@ -182,7 +185,7 @@ function Gallery({ images, name }: { images: ProductDetailProps["product"]["imag
   );
 }
 
-export function ProductDetail({ product, storeSlug, storeName, productUrl, whatsappNumber, canOrder = true, rating = null, children, listing = null, marketplace = null }: ProductDetailProps) {
+export function ProductDetail({ product, storeSlug, storeName, productUrl, whatsappNumber, canOrder = true, rating = null, children, listing = null, marketplace = null, verified = false }: ProductDetailProps) {
   const isListing = Boolean(listing?.label);
   const router = useRouter();
   const link = useStoreHref(storeSlug);
@@ -241,6 +244,7 @@ export function ProductDetail({ product, storeSlug, storeName, productUrl, whats
       <div className="sf-product-copy">
         {listing?.label && <span className="sf-listing-badge">{listing.label}</span>}
         <h1>{product.name}</h1>
+        {verified && <TrustBadge className="sf-trust" />}
         {rating && rating.count > 0 && (
           <a className="sf-product-rating" href="#sf-reviews-title">
             <StarRating size={18} value={rating.average} />
@@ -349,7 +353,10 @@ export function ProductDetail({ product, storeSlug, storeName, productUrl, whats
                 </span>
                 <span className="sf-seller-text">
                   <small>Vendu par</small>
-                  <strong>{marketplace.seller.name}</strong>
+                  <strong>
+                    {marketplace.seller.name}
+                    {verified && <TrustBadge compact />}
+                  </strong>
                   {marketplace.seller.place && <small>{marketplace.seller.place}</small>}
                 </span>
                 <span className="sf-seller-cta">Voir la boutique</span>

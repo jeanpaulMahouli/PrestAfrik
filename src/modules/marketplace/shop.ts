@@ -29,7 +29,7 @@ export type ShopProduct = {
   rating: number | null;
   reviewCount: number;
   /** Boutique du vendeur (sa propre vitrine) ; la fiche produit, elle, reste sur la marketplace. */
-  store: { name: string; slug: string; href: string; logoUrl: string | null };
+  store: { name: string; slug: string; href: string; logoUrl: string | null; /** Boutique de confiance (badge). */ verified: boolean };
   /** Stock suivi par le vendeur : quantité encore disponible (null si non suivie). */
   stockLeft: number | null;
   /** Catégorie (activité de la boutique) : sert à l'ordre de priorité. */
@@ -123,7 +123,7 @@ async function toShopProducts(rows: ProductRow[], stores: Map<string, Searchable
         discount: promo === null ? null : Math.round((1 - promo / row.priceXaf) * 100),
         rating: rating?.count ? Math.round(rating.rating * 10) / 10 : null,
         reviewCount: rating?.count ?? 0,
-        store: { name: store.name, slug: store.slug, href: storeHref, logoUrl: store.logoUrl },
+        store: { name: store.name, slug: store.slug, href: storeHref, logoUrl: store.logoUrl, verified: store.verified },
         stockLeft: row.trackInventory && row.stockQuantity !== null ? Math.max(0, row.stockQuantity - row.reservedQuantity) : null,
         activitySlug: store.activitySlug,
         featured: featuredIds.has(store.id),
@@ -306,6 +306,38 @@ export async function getShopHome(scope: Pick<ShopScope, "city">): Promise<ShopH
   const value: ShopHome = { local, categories, flash, exclusive: exclusive.products, topProducts, sections, deals, dealLead: dealLead.products[0] ?? null, newest, smallPrices, more, featuredStores: await decorateStores(featured.length ? featured : fallback) };
   homeCache.set(key, { at: Date.now(), hidden, value });
   return value;
+}
+
+/** Fil « Tous les produits » de l'accueil : produits chargés par pages au fil du défilement. */
+export const shopFeedPageSize = 24;
+
+/**
+ * Repère de pagination : date de création et identifiant du dernier produit lu (« 2026-12-13T10:00:00.000Z_abc123 »).
+ * L'ordre (création, puis identifiant) ne change jamais : chaque produit n'est servi qu'une fois, même si un
+ * vendeur modifie un produit pendant que le visiteur défile.
+ */
+export function parseFeedCursor(raw: string | null): { createdAt: Date; id: string } | null {
+  const match = raw ? /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z)_([a-z0-9]{10,40})$/.exec(raw) : null;
+  if (!match) return null;
+  const createdAt = new Date(match[1]);
+  return Number.isNaN(createdAt.getTime()) ? null : { createdAt, id: match[2] };
+}
+
+/** Une page du fil : tous les produits visibles sur la marketplace, du plus récent au plus ancien. `nextCursor` null : tout est affiché. */
+export async function getShopFeed(cursor: { createdAt: Date; id: string } | null): Promise<{ products: ShopProduct[]; nextCursor: string | null }> {
+  const { stores: list } = await scopedStores({ city: null });
+  const stores = toMap(list);
+  const after: Prisma.ProductWhereInput = cursor ? { OR: [{ createdAt: { lt: cursor.createdAt } }, { createdAt: cursor.createdAt, id: { lt: cursor.id } }] } : {};
+  const rows = await prisma.product.findMany({
+    where: { AND: [{ ...visible([...stores.keys()]), priceXaf: { gte: 100 } }, after] },
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    take: shopFeedPageSize + 1,
+    select: { ...productSelect, createdAt: true },
+  });
+  const page = rows.slice(0, shopFeedPageSize);
+  const last = page.at(-1);
+  const products = await toShopProducts(page, stores);
+  return { products, nextCursor: rows.length > shopFeedPageSize && last ? `${last.createdAt.toISOString()}_${last.id}` : null };
 }
 
 export const shopSorts = { pertinence: "Pertinence", "mieux-notes": "Mieux notés", promo: "Plus grosses promos", nouveautes: "Nouveautés", "prix-croissant": "Prix croissant", "prix-decroissant": "Prix décroissant" } as const;

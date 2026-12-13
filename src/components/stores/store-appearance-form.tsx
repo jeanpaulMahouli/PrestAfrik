@@ -1,16 +1,16 @@
 "use client";
 
 import type { StorePromoStyle, StoreTheme } from "@prisma/client";
-import { startTransition, useActionState, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { startTransition, useActionState, useEffect, useMemo, useRef, useState, useTransition, type ReactNode } from "react";
 import { StoreLivePreview } from "@/components/stores/store-live-preview";
 import { Combobox } from "@/components/ui/combobox";
 import { StoreImage } from "@/components/ui/store-image";
 import { PhoneInput } from "@/components/ui/phone-input";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { useFormPersistence } from "@/components/ui/use-form-persistence";
-import { updateStoreSettings, type StoreSettingsState } from "@/modules/stores/settings-actions";
+import { removeStoreBanner, updateStoreSettings, type StoreSettingsState } from "@/modules/stores/settings-actions";
 import { socialNetworks, type SocialLinks } from "@/modules/stores/social-links";
-import { FacebookLogo, InstagramLogo, Pencil, TiktokLogo, XLogo, YoutubeLogo } from "@/components/ui/icons";
+import { FacebookLogo, InstagramLogo, Pencil, TiktokLogo, Trash2, XLogo, YoutubeLogo } from "@/components/ui/icons";
 import { defaultStoreCover } from "@/lib/store-cover";
 
 export type StoreSettingsValues = {
@@ -76,6 +76,7 @@ export function StoreAppearanceForm({
   const [bannerError, setBannerError] = useState("");
   const logoInput = useRef<HTMLInputElement>(null);
   const bannerInput = useRef<HTMLInputElement>(null);
+  const [removingBanner, startRemovingBanner] = useTransition();
   // Saisie gardée si la page est actualisée avant l'enregistrement.
   const formRef = useRef<HTMLFormElement>(null);
   useFormPersistence(formRef, `boutique:${initialValues.slug}`);
@@ -125,6 +126,17 @@ export function StoreAppearanceForm({
     if (bannerInput.current) bannerInput.current.value = "";
     setBannerPreview(null);
   }
+  /** Petit bouton à côté du crayon : annule l'image choisie, ou supprime la couverture enregistrée (image par défaut). */
+  function removeBanner() {
+    setBannerError("");
+    if (bannerPreview) {
+      if (bannerInput.current) bannerInput.current.value = "";
+      setBannerPreview(null);
+      return;
+    }
+    setValues((current) => ({ ...current, bannerUrl: null }));
+    startRemovingBanner(() => removeStoreBanner());
+  }
   const set = <K extends keyof StoreSettingsValues>(key: K, value: StoreSettingsValues[K]) => setValues((current) => ({ ...current, [key]: value }));
 
   const initials = values.name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]?.toLocaleUpperCase("fr-FR")).join("") || "B";
@@ -172,11 +184,25 @@ export function StoreAppearanceForm({
           <div className="store-identity-cover">
             {/* Aperçu local (blob) avant l'envoi, sinon la couverture publiée, sinon l'image par défaut. */}
             <img alt="" src={bannerPreview ?? values.bannerUrl ?? defaultStoreCover} />
-            <label className="store-identity-edit store-identity-edit--cover">
-              <Pencil aria-hidden="true" size={16} />
-              <span>Modifier la couverture</span>
-              <input accept="image/png,image/jpeg,image/webp" className="visually-hidden" name="banner" onChange={(event) => chooseBanner(event.currentTarget.files?.[0])} ref={bannerInput} type="file" />
-            </label>
+            <div className="store-identity-cover-actions">
+              {(bannerPreview || values.bannerUrl) && (
+                <button
+                  aria-label={bannerPreview ? "Annuler la nouvelle couverture" : "Supprimer la couverture et revenir à l’image par défaut"}
+                  className="store-identity-edit store-identity-remove"
+                  disabled={removingBanner}
+                  onClick={removeBanner}
+                  title={bannerPreview ? "Annuler" : "Revenir à l’image par défaut"}
+                  type="button"
+                >
+                  <Trash2 aria-hidden="true" size={16} />
+                </button>
+              )}
+              <label className="store-identity-edit store-identity-edit--cover">
+                <Pencil aria-hidden="true" size={16} />
+                <span>Modifier la couverture</span>
+                <input accept="image/png,image/jpeg,image/webp" className="visually-hidden" name="banner" onChange={(event) => chooseBanner(event.currentTarget.files?.[0])} ref={bannerInput} type="file" />
+              </label>
+            </div>
           </div>
           <div className="store-identity-body">
             <div className="store-identity-logo">

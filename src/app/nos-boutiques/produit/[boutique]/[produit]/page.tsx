@@ -123,6 +123,7 @@ export default async function MarketplaceProductPage({ params }: PageProps<"/nos
       <div className={`sf sf-v2 sf-promo-${store.promoStyle.toLowerCase().replaceAll("_", "-")} sx-sf`}>
         <StoreCartProvider storeId={store.id}>
           <ProductDetail
+            verified={Boolean(store.verifiedAt)}
             canOrder={!store.subscriptionPaused}
             marketplace={{
               homeHref: shopUrl("/"),

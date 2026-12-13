@@ -1,7 +1,6 @@
-import { ArrowRight } from "@phosphor-icons/react/ssr";
 import type { Metadata } from "next";
 import { ProductRail } from "@/components/shop/shop-blocks";
-import { ShopProductCard } from "@/components/shop/product-card";
+import { InfiniteFeed } from "@/components/shop/infinite-feed";
 import { categoryHref, ShopShell } from "@/components/shop/shop-shell";
 import { announcementAd, BannerDuo, CategoryTiles, DealsBoard, MiniLists, ShowcaseHead, ShowcaseHero, shoppingPromises, TabbedShowcase, TrustStrip, WideBanner } from "@/components/shop/shop-showcase";
 import { FlashCountdown } from "@/components/shop/shop-widgets";
@@ -11,7 +10,7 @@ import { jsonLd, sharePreviewImage } from "@/lib/seo";
 import { sellerLandingPath, shopUrl } from "@/lib/urls";
 import { getShopAnnouncements, getShopTicker, getShopTickerSeconds } from "@/modules/announcements/queries";
 import { getShopScope } from "@/modules/marketplace/country";
-import { getShopHome, type ShopProduct } from "@/modules/marketplace/shop";
+import { getShopFeed, getShopHome, type ShopProduct } from "@/modules/marketplace/shop";
 
 // Accueil de prestafrik.com : la page de la marque. Le titre commence par « PrestAfrik » : c'est lui que
 // Google montre (et compare) quand on cherche « PrestAfrik ».
@@ -40,7 +39,7 @@ export const dynamic = "force-dynamic";
  */
 export default async function ShopHomePage() {
   const scope = await getShopScope();
-  const [home, visuals, ticker, tickerSeconds] = await Promise.all([getShopHome(scope), getShopAnnouncements(), getShopTicker(), getShopTickerSeconds()]);
+  const [home, visuals, ticker, tickerSeconds, feed] = await Promise.all([getShopHome(scope), getShopAnnouncements(), getShopTicker(), getShopTickerSeconds(), getShopFeed(null)]);
   // Vitrines : les prix symboliques (0 ou 1 FCFA) sont écartés.
   const priced = (products: ShopProduct[]) => products.filter((product) => product.priceXaf >= 100);
   const sections = home.sections.map((section) => ({ ...section, products: priced(section.products) })).filter((section) => section.products.length > 0);
@@ -58,10 +57,7 @@ export default async function ShopHomePage() {
   // « Produits phares » (4 premières rubriques), puis un seul bloc « Encore plus de choix » pour les autres.
   const blocks = [sections.slice(0, 4), sections.slice(4)].filter((block) => block.length > 0);
 
-  // Plus de produits : la grille variée, sans répéter les nouveautés montrées juste au-dessus.
   const newest = priced(home.newest).filter((product) => product.imageUrl);
-  const shownNew = new Set(newest.map((product) => product.id));
-  const more = home.more.filter((product) => !shownNew.has(product.id)).slice(0, 30);
 
   return (
     <ShopShell categories={home.categories} local={home.local} menu={menu} scope={scope} ticker={ticker} tickerSeconds={tickerSeconds}>
@@ -124,21 +120,11 @@ export default async function ShopHomePage() {
           ]}
         />
 
-        {more.length > 0 && (
-          <section aria-labelledby="plus-produits-title" className="shop-section sx-section" id="plus-de-produits">
-            <ShowcaseHead href={shopUrl("/recherche")} id="plus-produits-title" more="Tout voir" title="Plus de produits pour vous" />
-            <ul className="sx-more-grid">
-              {more.map((product) => (
-                <li key={product.id}>
-                  <ShopProductCard product={product} />
-                </li>
-              ))}
-            </ul>
-            <div className="sx-more-foot">
-              <a className="sx-btn sx-btn-primary" href={shopUrl("/recherche")}>
-                Voir tous les produits <ArrowRight aria-hidden="true" size={18} />
-              </a>
-            </div>
+        {/* Tous les produits de la marketplace : la suite se charge en arrivant en bas de la page. */}
+        {feed.products.length > 0 && (
+          <section aria-labelledby="tous-produits-title" className="shop-section sx-section" id="tous-les-produits">
+            <ShowcaseHead id="tous-produits-title" title="Tous les produits" />
+            <InfiniteFeed initial={feed.products} initialCursor={feed.nextCursor} />
           </section>
         )}
       </div>

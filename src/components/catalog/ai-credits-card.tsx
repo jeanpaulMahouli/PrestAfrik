@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Sparkles } from "@/components/ui/icons";
 
-/** Crédits IA restants de la boutique (5 par mois, puis les bonus de l'administration). */
+/** Crédits IA restants de la boutique (25 par mois, puis les bonus de l'administration). */
 export type AiCreditsSummary = { total: number; monthly: number; bonus: number; allowance: number; renewsAt: string };
 
 const renewal = (iso: string) => {

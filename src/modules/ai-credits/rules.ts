@@ -1,11 +1,11 @@
 // Crédits de l'assistant IA (nom et description d'un produit à partir des photos).
-// Chaque boutique reçoit des crédits du mois (5 par défaut, réglables par l'administration), remis à zéro
+// Chaque boutique reçoit des crédits du mois (25 par défaut, réglables par l'administration), remis à zéro
 // le 1er de chaque mois (heure de Douala), et peut recevoir des crédits bonus de l'administration, qui ne
 // se périment pas et servent une fois les crédits du mois épuisés. Une demande à l'IA coûte 1 crédit.
 // Module sans dépendance serveur : utilisé par le serveur, l'administration et les tests.
 
 /** Crédits offerts chaque mois à une boutique sans réglage particulier. */
-export const defaultMonthlyAiCredits = 5;
+export const defaultMonthlyAiCredits = 25;
 /** Limites des réglages de l'administration. */
 export const maxMonthlyAiCredits = 1000;
 export const maxBonusGrant = 1000;

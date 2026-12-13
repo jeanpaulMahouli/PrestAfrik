@@ -1,0 +1,74 @@
+/* « Vérifier ma boutique » (Ma boutique → Vérifier ma boutique). */
+.verif-card {
+  display: grid;
+  gap: 1rem;
+  max-width: 40rem;
+}
+
+.verif-form {
+  display: grid;
+  gap: 1rem;
+}
+
+.verif-form .v-field-help {
+  margin: 0;
+}
+
+.verif-files {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0.25rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.verif-files li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 0.5rem 0.5rem 0.75rem;
+  border: 1px solid var(--color-border, #e5e5e5);
+  border-radius: var(--radius-sm, 0.875rem);
+}
+
+.verif-files span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.verif-files small {
+  color: var(--color-text-secondary, #666);
+}
+
+.verif-add {
+  justify-self: start;
+}
+
+.verif-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.verif-status {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.verif-status p {
+  margin: 0;
+  color: var(--color-text-secondary, #555);
+}
+
+.verif-status--ok .trust-badge {
+  justify-self: start;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  background: #eaf2ff;
+  font-size: 0.9rem;
+}
+
+.verif-privacy {
+  margin: 0;
+}

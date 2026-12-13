@@ -17,7 +17,7 @@ export const runtime = "nodejs";
 export const maxDuration = 60;
 
 // Assistant IA du formulaire produit : propose un nom et une description à partir des photos.
-// Crédits : 5 demandes offertes par mois et par boutique (modules/ai-credits), et au plus 10 par heure.
+// Crédits : 25 demandes offertes par mois et par boutique (modules/ai-credits), et au plus 10 par heure.
 const limiter = createRateLimiter({ limit: 10, windowMs: 60 * 60_000 });
 
 const bodySchema = z.object({
@@ -66,7 +66,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Les photos n’ont pas pu être lues. Ajoutez-les de nouveau." }, { status: 422 });
   }
 
-  // 1 crédit par demande (5 offerts chaque mois, puis les bonus de l'administration) ; rendu si l'IA échoue.
+  // 1 crédit par demande (25 offerts chaque mois, puis les bonus de l'administration) ; rendu si l'IA échoue.
   const ticket = await takeAiCredit(store.id, session.user.id);
   if (!ticket) {
     const credits = await getAiCredits(store.id);

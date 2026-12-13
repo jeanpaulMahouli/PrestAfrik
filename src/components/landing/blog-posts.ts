@@ -25,6 +25,224 @@ export type BlogPost = {
 
 export const blogPosts: BlogPost[] = [
   {
+    slug: "ia-prestafrik-ajouter-produits-plus-vite",
+    title: "Comment utiliser l’IA de PrestAfrik pour aller plus vite",
+    excerpt:
+      "Une photo, un clic, et le nom, la description et la catégorie de votre produit sont prêts. Voici comment tirer le meilleur de l’IA de PrestAfrik, sans perdre votre style.",
+    category: "Astuces",
+    date: "2026-12-13",
+    author: "L’équipe PrestAfrik",
+    cover: { src: "/landing/fonctionnalites/produits.webp", width: 1516, height: 716, kind: "screen" },
+    blocks: [
+      {
+        type: "p",
+        text: "Ajouter un produit prend du temps : trouver un nom qui donne envie, écrire une description claire, choisir la bonne catégorie. Multipliez par vingt ou trente articles, et c’est votre soirée qui y passe. L’IA de PrestAfrik est là pour faire ce travail à votre place, en quelques secondes.",
+      },
+      { type: "h2", text: "Ce que fait l’IA, concrètement" },
+      {
+        type: "p",
+        text: "Vous importez les photos de votre article. L’IA les regarde, puis propose un nom vendeur, rédige une description mise en forme (points forts, matière, conseils d’utilisation) et choisit une catégorie. Les champs se remplissent tout seuls dans le formulaire « Ajouter un produit ».",
+      },
+      {
+        type: "list",
+        items: [
+          "25 crédits IA offerts chaque mois à chaque boutique.",
+          "1 crédit par demande : 25 produits remplis par mois, gratuitement.",
+          "Les crédits reviennent le 1er de chaque mois.",
+        ],
+      },
+      { type: "h2", text: "Étape 1 : soignez la première photo" },
+      {
+        type: "p",
+        text: "L’IA décrit ce qu’elle voit. Une photo nette, bien éclairée, sur un fond simple, donne une description précise. Une photo floue ou sombre donne un texte vague. Prenez votre article près d’une fenêtre, en lumière du jour, et cadrez-le en entier.",
+      },
+      {
+        type: "tip",
+        title: "Le bon réflexe",
+        text: "Mettez en premier la photo qui montre le mieux le produit : c’est elle que l’IA regarde d’abord, et c’est aussi celle que vos clients voient dans la boutique.",
+      },
+      { type: "h2", text: "Étape 2 : cliquez sur « Remplir la description avec l’IA »" },
+      {
+        type: "p",
+        text: "Le bouton se trouve juste sous vos photos. Quelques secondes plus tard, le nom, la description et la catégorie sont proposés. Vous voyez combien de crédits il vous reste directement sur le bouton.",
+      },
+      { type: "h2", text: "Étape 3 : relisez et ajoutez votre touche" },
+      {
+        type: "p",
+        text: "L’IA propose, vous gardez la décision. Relisez toujours avant de publier. Ajoutez ce qu’une photo ne peut pas montrer : la taille exacte, la provenance, le délai de livraison, ou une phrase qui vous ressemble. C’est ce détail personnel qui fait la différence avec les autres vendeurs.",
+      },
+      {
+        type: "list",
+        items: [
+          "Vérifiez le nom : il doit dire ce qu’est le produit en quelques mots.",
+          "Ajoutez les tailles, couleurs ou modèles disponibles (ou créez des variantes).",
+          "Indiquez le prix et, si vous voulez, un prix promotionnel.",
+          "Choisissez « Publié » pour le mettre en ligne, ou « Brouillon » pour finir plus tard.",
+        ],
+      },
+      { type: "h2", text: "Combien de temps gagné ?" },
+      {
+        type: "p",
+        text: "Prenons un exemple. Si écrire une fiche produit à la main vous prend 10 minutes, et qu’avec l’IA il vous en faut 2 pour relire, vous gagnez 8 minutes par produit. Sur 25 produits, c’est plus de 3 heures gagnées chaque mois. Du temps à passer avec vos clients plutôt que devant un formulaire.",
+      },
+      {
+        type: "tip",
+        title: "Crédits épuisés ?",
+        text: "Vous pouvez toujours ajouter vos produits à la main, sans limite. Vos crédits IA reviennent automatiquement le 1er du mois suivant.",
+      },
+    ],
+  },
+  {
+    slug: "astuces-produit-qui-attire",
+    title: "7 astuces pour avoir un produit qui attire",
+    excerpt:
+      "Deux vendeurs, le même article, le même prix : l’un vend, l’autre non. La différence se joue souvent sur la fiche produit. Voici 7 astuces simples pour que vos produits donnent envie.",
+    category: "Ventes",
+    date: "2026-12-12",
+    author: "L’équipe PrestAfrik",
+    cover: { src: "/landing/client/detail.webp", width: 720, height: 1558, kind: "phone" },
+    blocks: [
+      {
+        type: "p",
+        text: "Sur internet, votre client ne peut ni toucher, ni essayer, ni vous poser une question en face. Il décide en quelques secondes, à partir de ce qu’il voit sur son téléphone. Votre fiche produit doit donc faire le travail d’un bon vendeur : rassurer, expliquer et donner envie.",
+      },
+      { type: "h2", text: "1. Une photo principale qui se comprend en une seconde" },
+      {
+        type: "p",
+        text: "La première photo est celle qui apparaît dans la boutique et sur la marketplace. Le produit doit être entier, net, centré, sur un fond simple. Évitez les photos prises de loin ou avec beaucoup d’objets autour : le client doit voir tout de suite ce que vous vendez.",
+      },
+      { type: "h2", text: "2. Plusieurs angles, et le produit en situation" },
+      {
+        type: "p",
+        text: "Ajoutez jusqu’à 5 photos : de face, de dos, un détail (couture, étiquette, matière), et une photo portée ou utilisée. Une robe sur une personne, un sac à l’épaule, une casserole sur le feu : le client s’imagine déjà avec.",
+      },
+      { type: "h2", text: "3. Un nom clair plutôt qu’un nom original" },
+      {
+        type: "p",
+        text: "« Robe wax longue manches courtes, taille M à XL » vend mieux que « La Belle d’Akwa ». Le nom doit dire ce qu’est le produit, et les mots que vos clients tapent quand ils cherchent. C’est aussi ce qui aide votre produit à ressortir dans la recherche de la marketplace.",
+      },
+      { type: "h2", text: "4. Une description qui répond aux questions avant qu’elles arrivent" },
+      {
+        type: "p",
+        text: "Pensez aux questions que l’on vous pose sur WhatsApp : la taille, la matière, la couleur exacte, l’entretien, le délai de livraison. Mettez les réponses dans la description, en courtes listes. Chaque question évitée est une commande plus rapide.",
+      },
+      {
+        type: "tip",
+        title: "Gagnez du temps",
+        text: "L’IA de PrestAfrik rédige une première description à partir de vos photos. Vous n’avez plus qu’à ajouter vos détails.",
+      },
+      { type: "h2", text: "5. Un prix juste, et une promotion de temps en temps" },
+      {
+        type: "p",
+        text: "Comparez avec ce qui se vend autour de vous. Un prix promotionnel affiche l’ancien prix barré et le pourcentage de réduction : c’est un signal fort sur la marketplace, où les bonnes affaires sont mises en avant.",
+      },
+      { type: "h2", text: "6. Un stock toujours à jour" },
+      {
+        type: "p",
+        text: "Rien ne déçoit plus qu’un « désolé, c’est fini » après la commande. Activez « Je compte mon stock » : à 0, votre produit s’affiche « Épuisé » tout seul. Vos clients vous font confiance, et vous évitez les annulations.",
+      },
+      { type: "h2", text: "7. Des preuves de confiance" },
+      {
+        type: "p",
+        text: "Les avis de vos clients rassurent les suivants : après une livraison réussie, invitez votre client à noter le produit. Et faites vérifier votre boutique (Ma boutique → Vérifier ma boutique) : le badge « Boutique de confiance » s’affichera sur tous vos produits.",
+      },
+      {
+        type: "list",
+        ordered: true,
+        items: [
+          "Une photo principale nette, produit entier.",
+          "3 à 5 photos, dont une en situation.",
+          "Un nom qui dit ce qu’est le produit.",
+          "Une description qui répond aux questions fréquentes.",
+          "Un prix juste, une promotion de temps en temps.",
+          "Un stock à jour.",
+          "Des avis clients et le badge de confiance.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "trouver-la-bonne-niche-en-2027",
+    title: "Comment trouver la bonne niche en 2027",
+    excerpt:
+      "Vendre « un peu de tout » rend difficile de se faire remarquer. Une niche bien choisie vous rend visible, crédible et rentable. Voici une méthode simple pour trouver la vôtre en 2027.",
+    category: "Démarrer",
+    date: "2026-12-11",
+    author: "L’équipe PrestAfrik",
+    cover: { src: "/landing/fonctionnalites/tableau-de-bord.webp", width: 1892, height: 902, kind: "screen" },
+    blocks: [
+      {
+        type: "p",
+        text: "Une niche, c’est un groupe précis de clients avec un besoin précis. Pas « les vêtements », mais « les tenues en pagne pour les cérémonies ». Pas « la cuisine », mais « les épices et sauces prêtes pour les étudiants ». Plus votre cible est claire, plus il est facile de vous faire connaître et de fidéliser.",
+      },
+      { type: "h2", text: "Pourquoi choisir une niche ?" },
+      {
+        type: "list",
+        items: [
+          "On se souvient de vous : « c’est elle qui vend les sacs en raphia ».",
+          "Vos clients vous recommandent plus facilement à leurs proches.",
+          "Vous achetez mieux, car vous connaissez parfaitement vos produits.",
+          "Vous êtes moins en concurrence directe avec les grands vendeurs généralistes.",
+        ],
+      },
+      { type: "h2", text: "Étape 1 : partez de ce que vous connaissez" },
+      {
+        type: "p",
+        text: "Votre meilleure niche est souvent liée à votre quotidien : votre métier, votre quartier, vos passions, vos contacts fournisseurs. Notez trois sujets que vous connaissez mieux que la moyenne et pour lesquels vos proches vous demandent déjà conseil.",
+      },
+      { type: "h2", text: "Étape 2 : écoutez les questions autour de vous" },
+      {
+        type: "p",
+        text: "Les besoins se cachent dans les conversations. Dans vos groupes WhatsApp, au marché, sur les réseaux : qu’est-ce que les gens cherchent sans trouver facilement ? Qu’est-ce qu’ils font venir de loin ? Un produit difficile à trouver près de chez soi est une opportunité.",
+      },
+      {
+        type: "tip",
+        title: "Utilisez la marketplace",
+        text: "Cherchez vos idées sur la marketplace PrestAfrik. Beaucoup de vendeurs sur le même produit ? Le besoin existe, mais il faudra vous démarquer. Presque personne ? Testez vite, avant les autres.",
+      },
+      { type: "h2", text: "Étape 3 : vérifiez que la niche peut être rentable" },
+      {
+        type: "list",
+        items: [
+          "Marge : après l’achat, le transport et l’emballage, que vous reste-t-il ?",
+          "Livraison : le produit est-il facile à transporter et peu fragile ?",
+          "Fréquence : vos clients rachètent-ils (cosmétiques, alimentation) ou achètent-ils une seule fois ?",
+          "Approvisionnement : pouvez-vous en retrouver facilement, au même prix ?",
+        ],
+      },
+      { type: "h2", text: "Étape 4 : testez petit, avant d’investir gros" },
+      {
+        type: "p",
+        text: "Pas besoin d’un gros stock pour commencer. Mettez en ligne 5 à 10 produits de votre niche, partagez votre boutique dans vos statuts et vos groupes pendant deux à trois semaines, puis regardez votre tableau de bord : visites, commandes, produits les plus vus. Les chiffres vous diront si vous êtes sur la bonne piste.",
+      },
+      { type: "h2", text: "Des idées de niches à tester en 2027" },
+      {
+        type: "p",
+        text: "Ces pistes ne sont pas des garanties : ce sont des idées de départ, à vérifier avec la méthode ci-dessus dans votre ville.",
+      },
+      {
+        type: "list",
+        items: [
+          "Mode et accessoires en pagne pour les cérémonies (mariages, dots, baptêmes).",
+          "Produits de beauté adaptés aux peaux noires et aux cheveux naturels.",
+          "Épicerie du pays prête à cuisiner : épices, sauces, farines, conditionnées en petites portions.",
+          "Accessoires pour téléphones : coques, chargeurs, écouteurs, protections d’écran.",
+          "Articles pour bébés et jeunes mamans.",
+          "Équipement pour petits commerces : balances, emballages, étiquettes.",
+        ],
+      },
+      { type: "h2", text: "Ce qui comptera en 2027" },
+      {
+        type: "p",
+        text: "Les clients achètent de plus en plus depuis leur téléphone, et comparent avant de commander. Ceux qui gagneront seront les vendeurs clairs et fiables : de belles photos, des prix visibles, une livraison bien expliquée et une boutique vérifiée. Choisissez votre niche, puis soyez la référence de cette niche.",
+      },
+      {
+        type: "quote",
+        text: "Le bon produit, pour les bons clients, présenté au bon endroit : c’est tout le secret d’une niche qui marche.",
+      },
+    ],
+  },
+  {
     slug: "transformer-whatsapp-en-machine-a-commandes",
     title: "Transformez vos discussions WhatsApp en machine à commandes",
     excerpt:

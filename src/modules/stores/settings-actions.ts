@@ -200,6 +200,17 @@ export async function removeStoreLogo() {
   redirect(`${settingsPath}?succes=logo-retire`);
 }
 
+/** Supprime la couverture choisie par le vendeur : la boutique reprend l'image par défaut. */
+export async function removeStoreBanner() {
+  const { store } = await requireStorePermission("store.manage");
+  if (store.bannerUrl) {
+    await prisma.store.update({ where: { id: store.id }, data: { bannerUrl: null } });
+    await deleteStoreImage(store.bannerUrl);
+  }
+  revalidateStore(store);
+  redirect(`${settingsPath}?succes=couverture-retiree`);
+}
+
 export async function publishStore() {
   const { session, store } = await requireStorePermission("store.manage");
   const result = await publishStoreIfReady(store.id, isAccountVerified(session.user));
