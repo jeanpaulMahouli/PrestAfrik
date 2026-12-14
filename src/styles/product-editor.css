@@ -757,3 +757,29 @@
 .pe-ai .btn-ai-gradient {
   min-height: 3.25rem;
 }
+
+/* Photo affichée depuis le téléphone : progression par-dessus pendant l'envoi, repère si l'envoi a échoué. */
+.photo-studio .photo-progress--over {
+  position: absolute;
+  right: 0.5rem;
+  bottom: 0.5rem;
+  left: 0.5rem;
+  padding: 0;
+  background: none;
+}
+
+.photo-studio .photo-progress--over .photo-progress-bar {
+  box-shadow: 0 0 0 2px rgb(255 255 255 / 0.85);
+}
+
+.photo-pending-error {
+  position: absolute;
+  bottom: 0.4rem;
+  left: 0.4rem;
+  padding: 0.15rem 0.45rem;
+  border-radius: 999px;
+  background: var(--color-danger, #c0262d);
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 600;
+}

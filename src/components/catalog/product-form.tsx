@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { MagicWand } from "@/components/ui/icons";
 import { startTransition, useActionState, useCallback, useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { PhotoManager, type ExistingPhoto, type PhotoSummary } from "@/components/catalog/photo-manager";
+import { PhotoManager, type ExistingPhoto, type PhotoSummary, type PhotoUploader } from "@/components/catalog/photo-manager";
 import { AiRequestError, requestAiSuggestion, type AiCreditsInfo, type AiSuggestion } from "@/components/catalog/product-assistant";
 import { ProductVariantsEditor, type VariantDraft } from "@/components/catalog/product-variants-editor";
 import { ListingFields, productWording, type ListingValues } from "@/components/catalog/product-wording";
@@ -89,7 +89,11 @@ export function ProductForm({ values, categories, sidePanel, aiEnabled = false, 
   // Description remplie par l'IA : l'éditeur est remonté (key) avec la nouvelle valeur.
   const [descriptionValue, setDescriptionValue] = useState(values.description);
   const [descriptionKey, setDescriptionKey] = useState(0);
-  const [photoSummary, setPhotoSummary] = useState<PhotoSummary>({ previewUrls: values.photos.map((photo) => photo.previewUrl), uploading: false });
+  const [photoSummary, setPhotoSummary] = useState<PhotoSummary>({ previewUrls: values.photos.map((photo) => photo.previewUrl), uploading: false, count: values.photos.length });
+  // Photos envoyées seulement au clic sur « Publier / Enregistrer » ou sur le bouton IA (jamais avant).
+  const uploaderRef = useRef<PhotoUploader>(null);
+  const [sendingPhotos, setSendingPhotos] = useState(false);
+  const [photoUploadError, setPhotoUploadError] = useState("");
   // Champs remplis par l'IA (baguette au bout du champ, retirée dès que le vendeur y touche).
   const [aiMarks, setAiMarks] = useState({ name: false, description: false });
   const [aiLoading, setAiLoading] = useState(false);
@@ -99,7 +103,25 @@ export function ProductForm({ values, categories, sidePanel, aiEnabled = false, 
   const onPhotosChange = useCallback((summary: PhotoSummary) => setPhotoSummary(summary), []);
 
   const outOfCredits = credits !== null && credits.total <= 0;
-  const canAskAi = photoSummary.previewUrls.length > 0 && !photoSummary.uploading && !outOfCredits;
+  const canAskAi = photoSummary.count > 0 && !photoSummary.uploading && !outOfCredits;
+
+  /** Envoie les photos encore sur le téléphone. Renvoie la liste à enregistrer, ou null si un envoi a échoué. */
+  async function sendPendingPhotos() {
+    if (!uploaderRef.current) return { serialized: null, previewUrls: photoSummary.previewUrls };
+    setSendingPhotos(true);
+    setPhotoUploadError("");
+    try {
+      const result = await uploaderRef.current.uploadPending();
+      if (!result.ok) {
+        setPhotoUploadError("Une photo n’a pas pu être envoyée. Vérifiez votre connexion, puis réessayez.");
+        document.getElementById("product-photos")?.scrollIntoView({ behavior: "smooth", block: "center" });
+        return null;
+      }
+      return result;
+    } finally {
+      setSendingPhotos(false);
+    }
+  }
   const priceValue = validAmount(price);
   const promoValue = validAmount(promo);
   const discount = discountPercent(price, promo);
@@ -114,7 +136,9 @@ export function ProductForm({ values, categories, sidePanel, aiEnabled = false, 
     setAiError("");
     setAiFilled(false);
     try {
-      const result = await requestAiSuggestion({ photos: photoSummary.previewUrls, name: nameRef.current?.value ?? "" });
+      const sent = await sendPendingPhotos();
+      if (!sent) return;
+      const result = await requestAiSuggestion({ photos: sent.previewUrls, name: nameRef.current?.value ?? "" });
       if (result.credits) setCredits(result.credits);
       applySuggestion({ name: result.name, description: result.description, category: result.category });
     } catch (error) {
@@ -171,10 +195,16 @@ export function ProductForm({ values, categories, sidePanel, aiEnabled = false, 
     return () => window.removeEventListener("beforeunload", warn);
   }, [dirty, pending]);
 
-  function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     // Envoi manuel : contrairement à <form action>, la saisie n'est pas effacée en cas d'erreur.
     event.preventDefault();
-    const data = new FormData(event.currentTarget);
+    if (sendingPhotos || pending) return;
+    const form = event.currentTarget;
+    // Les photos partent maintenant, et seulement maintenant.
+    const sent = await sendPendingPhotos();
+    if (!sent) return;
+    const data = new FormData(form);
+    if (sent.serialized !== null) data.set("photos", sent.serialized);
     // Catégorie tapée : celle de la boutique qui porte ce nom, sinon une nouvelle catégorie.
     const typed = String(data.get("categoryName") ?? "").trim();
     const existing = categories.find((category) => category.name.localeCompare(typed, "fr", { sensitivity: "base" }) === 0);
@@ -189,7 +219,7 @@ export function ProductForm({ values, categories, sidePanel, aiEnabled = false, 
   const actions = (className: string) => (
     <div className={className}>
       <Link className="btn btn-secondary" href="/dashboard/produits">Annuler</Link>
-      <SubmitButton className="btn btn-primary" form={formId} loading={pending} pendingLabel="Enregistrement…">
+      <SubmitButton className="btn btn-primary" form={formId} loading={pending || sendingPhotos} pendingLabel={sendingPhotos ? "Envoi des photos…" : "Enregistrement…"}>
         {saveLabel}
       </SubmitButton>
     </div>
@@ -219,7 +249,7 @@ export function ProductForm({ values, categories, sidePanel, aiEnabled = false, 
 
         {/* 1. Photos, puis le bouton IA. */}
         <section aria-label="Photos" className="pe-card" id="product-photos">
-          <PhotoManager error={errors.photos} initialPhotos={values.photos} onPhotosChange={onPhotosChange} studio>
+          <PhotoManager deferUpload error={photoUploadError || errors.photos} initialPhotos={values.photos} onPhotosChange={onPhotosChange} studio uploaderRef={uploaderRef}>
             {aiEnabled && (
               <div className="pe-ai">
                 <button className={`btn-ai-gradient${aiLoading ? " is-loading" : ""}`} disabled={!canAskAi || aiLoading} onClick={askAi} type="button">

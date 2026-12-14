@@ -372,3 +372,16 @@ html[data-clavier="ouvert"] .combobox-popup {
   border-radius: 999px;
   background: #eaf2ff;
 }
+
+/*
+ * Téléphones : pas de zoom automatique quand le clavier s'ouvre. Safari (iPhone) agrandit la page dès qu'un
+ * champ de saisie a un texte de moins de 16 px ; sur écran tactile, tous les champs passent donc à 16 px.
+ */
+@media (pointer: coarse) {
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [type="button"], [type="submit"], [type="reset"], [type="image"]),
+  select,
+  textarea,
+  [contenteditable]:not([contenteditable="false"]) {
+    font-size: max(16px, 1em) !important;
+  }
+}

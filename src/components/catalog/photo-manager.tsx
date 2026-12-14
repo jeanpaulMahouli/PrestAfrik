@@ -1,12 +1,14 @@
 "use client";
 
 import { ChevronLeft, ChevronRight, ImageIcon } from "@/components/ui/icons";
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useImperativeHandle, useRef, useState, type ReactNode, type Ref } from "react";
 import { useRestorableValue } from "@/components/ui/use-form-persistence";
+import { shrinkImageForUpload } from "@/lib/client-image";
 import { uuid } from "@/lib/uuid";
 
-// Gestion des photos produit (brief §6.4) : 5 photos au maximum, envoi immédiat de chaque fichier
-// avec sa progression, réorganisation (glisser ou boutons), texte alternatif, suppression.
+// Gestion des photos produit (brief §6.4) : 5 photos au maximum, réorganisation (glisser ou boutons),
+// texte alternatif, suppression. Envoi immédiat de chaque fichier, ou, avec deferUpload, seulement quand le
+// vendeur valide (bouton d'action) : la photo est affichée tout de suite depuis le téléphone, sans rien envoyer.
 export type ExistingPhoto = { id: string; previewUrl: string; alt: string };
 
 type PhotoItem = {
@@ -15,7 +17,10 @@ type PhotoItem = {
   key?: string;
   previewUrl?: string;
   alt: string;
-  status: "ready" | "uploading" | "error";
+  /** pending : choisie, affichée depuis le téléphone, pas encore envoyée (deferUpload). */
+  status: "ready" | "pending" | "uploading" | "error";
+  /** Fichier en attente d'envoi (deferUpload). */
+  file?: File;
   progress: number;
   error?: string;
   fileName?: string;
@@ -50,7 +55,20 @@ function uploadPhoto(uploadUrl: string, file: File, onProgress: (value: number) 
 }
 
 /** uploadUrl : adresse d'envoi (par défaut, le catalogue de la boutique ; l'assistant de création en fournit une autre). */
-export type PhotoSummary = { previewUrls: string[]; uploading: boolean };
+export type PhotoSummary = { previewUrls: string[]; uploading: boolean; /** Photos choisies, envoyées ou non. */ count: number };
+
+/** Envoi des photos en attente (deferUpload), appelé par le bouton d'action du formulaire. */
+export type PhotoUploader = {
+  /** Envoie les photos en attente, deux à la fois. Renvoie la liste à enregistrer, ou ok: false si un envoi a échoué. */
+  uploadPending: () => Promise<{ ok: boolean; serialized: string; previewUrls: string[] }>;
+};
+
+type SerializedPhoto = { id?: string; key?: string; alt: string; previewUrl?: string };
+const serialize = (items: PhotoItem[]) =>
+  items.filter((photo) => photo.status === "ready").map((photo): SerializedPhoto => ({ id: photo.id, key: photo.key, alt: photo.alt.trim(), previewUrl: photo.previewUrl }));
+
+/** Photo de téléphone (4 à 10 Mo) réduite avant l'envoi : le serveur n'en garde de toute façon que 1 600 px au plus. */
+const shrinkForUpload = (file: File) => shrinkImageForUpload(file, { width: 1600, height: 1600 }, 0.88).catch(() => file);
 
 /**
  * onPhotosChange : appelé à chaque changement (photos prêtes, dans l'ordre, et envoi en cours).
@@ -65,6 +83,8 @@ export function PhotoManager({
   onPhotosChange,
   hero = false,
   studio = false,
+  deferUpload = false,
+  uploaderRef,
   children,
 }: {
   initialPhotos: ExistingPhoto[];
@@ -73,6 +93,9 @@ export function PhotoManager({
   onPhotosChange?: (summary: PhotoSummary) => void;
   hero?: boolean;
   studio?: boolean;
+  /** Photos envoyées seulement à l'appel de uploaderRef.uploadPending() (bouton d'action du formulaire). */
+  deferUpload?: boolean;
+  uploaderRef?: Ref<PhotoUploader>;
   children?: ReactNode;
 }) {
   const inputId = useId();
@@ -88,17 +111,19 @@ export function PhotoManager({
   const kept = photos.filter((photo) => photo.status !== "error");
   const remaining = maxPhotos - kept.length;
   // previewUrl n'est pas utilisé par le serveur : il sert à réafficher les photos après une actualisation.
-  const serialized = JSON.stringify(
-    photos.filter((photo) => photo.status === "ready").map((photo) => ({ id: photo.id, key: photo.key, alt: photo.alt.trim(), previewUrl: photo.previewUrl })),
-  );
+  const serialized = JSON.stringify(serialize(photos));
 
   const uploading = photos.some((photo) => photo.status === "uploading");
+  const photosRef = useRef(photos);
+  photosRef.current = photos;
+  // Aperçus locaux (blob) libérés quand le composant disparaît.
+  useEffect(() => () => photosRef.current.forEach((photo) => photo.file && photo.previewUrl?.startsWith("blob:") && URL.revokeObjectURL(photo.previewUrl)), []);
   const onPhotosChangeRef = useRef(onPhotosChange);
   onPhotosChangeRef.current = onPhotosChange;
   useEffect(() => {
     const previewUrls = photos.filter((photo) => photo.status === "ready" && photo.previewUrl).map((photo) => photo.previewUrl!);
-    onPhotosChangeRef.current?.({ previewUrls, uploading });
-  }, [serialized, uploading]);
+    onPhotosChangeRef.current?.({ previewUrls, uploading, count: photos.filter((photo) => photo.status !== "error").length });
+  }, [serialized, uploading, photos]);
 
   // Saisie gardée (useFormPersistence) : on signale chaque changement de la liste, et on accepte la liste restaurée.
   const hiddenRef = useRef<HTMLInputElement>(null);
@@ -147,12 +172,52 @@ export function PhotoManager({
         setPhotos((current) => [...current, { ...item, status: "error", error: "Photo trop lourde : 5 Mo maximum." }]);
         continue;
       }
+      if (deferUpload) {
+        // Affichée tout de suite depuis le téléphone ; envoyée seulement au clic sur le bouton d'action.
+        setPhotos((current) => [...current, { ...item, status: "pending", file, previewUrl: URL.createObjectURL(file) }]);
+        continue;
+      }
       setPhotos((current) => [...current, item]);
       uploadPhoto(uploadUrl, file, (progress) => update(uid, { progress }))
         .then(({ key, previewUrl }) => update(uid, { key, previewUrl, status: "ready", progress: 100 }))
         .catch((uploadError: Error) => update(uid, { status: "error", error: uploadError.message }));
     }
   }
+
+  useImperativeHandle(uploaderRef, () => ({
+    async uploadPending() {
+      const snapshot = photosRef.current.filter((photo) => photo.status !== "error");
+      const results = new Map<string, PhotoItem>();
+      const queue = snapshot.filter((photo) => photo.status === "pending" && photo.file);
+      // Deux envois à la fois au plus : le serveur n'est jamais submergé.
+      const worker = async () => {
+        for (let photo = queue.shift(); photo; photo = queue.shift()) {
+          const current = photo;
+          update(current.uid, { status: "uploading", progress: 0, error: undefined });
+          try {
+            const ready = await shrinkForUpload(current.file!);
+            const { key, previewUrl } = await uploadPhoto(uploadUrl, ready, (progress) => update(current.uid, { progress }));
+            if (current.previewUrl?.startsWith("blob:")) URL.revokeObjectURL(current.previewUrl);
+            const done: PhotoItem = { ...current, key, previewUrl, status: "ready", progress: 100, file: undefined };
+            results.set(current.uid, done);
+            update(current.uid, { key, previewUrl, status: "ready", progress: 100, file: undefined });
+          } catch (uploadError) {
+            // La photo reste affichée et en attente : un nouveau clic la renverra.
+            update(current.uid, { status: "pending", progress: 0, error: uploadError instanceof Error ? uploadError.message : "L’envoi a échoué. Réessayez." });
+            results.set(current.uid, { ...current, status: "pending" });
+          }
+        }
+      };
+      await Promise.all([worker(), worker()]);
+      const final = snapshot.map((photo) => results.get(photo.uid) ?? photo);
+      const list = serialize(final);
+      return {
+        ok: final.every((photo) => photo.status === "ready"),
+        serialized: JSON.stringify(list),
+        previewUrls: list.flatMap((photo) => (photo.previewUrl ? [photo.previewUrl] : [])),
+      };
+    },
+  }));
 
   function move(from: number, to: number) {
     if (to < 0 || to >= photos.length || from === to) return;
@@ -168,8 +233,22 @@ export function PhotoManager({
   const tileBody = (photo: PhotoItem, index: number) => (
     <>
       {photo.previewUrl ? (
-        // Aperçu servi par /media ; next/image n'apporte rien sur une miniature provisoire.
-        <img alt={photo.alt || `Photo ${index + 1}`} src={photo.previewUrl} />
+        <>
+          {/* Aperçu servi par /media, ou local (blob) tant que la photo n'est pas envoyée. */}
+          <img alt={photo.alt || `Photo ${index + 1}`} src={photo.previewUrl} />
+          {photo.status === "uploading" && (
+            <span className="photo-progress photo-progress--over">
+              <span aria-label={`Envoi : ${photo.progress} %`} className="photo-progress-bar" role="progressbar" aria-valuemax={100} aria-valuemin={0} aria-valuenow={photo.progress}>
+                <span style={{ width: `${photo.progress}%` }} />
+              </span>
+            </span>
+          )}
+          {photo.status === "pending" && photo.error && (
+            <span className="photo-pending-error" role="alert">
+              Non envoyée
+            </span>
+          )}
+        </>
       ) : photo.status === "uploading" ? (
         <span className="photo-progress">
           <small>Envoi…</small>
@@ -192,7 +271,7 @@ export function PhotoManager({
           ✕
         </button>
       )}
-      {index > 0 && photo.status === "ready" && (
+      {index > 0 && (photo.status === "ready" || photo.status === "pending") && (
         <button className="photo-make-main" onClick={() => move(index, 0)} type="button">
           Principale
         </button>
@@ -214,7 +293,7 @@ export function PhotoManager({
   );
 
   const dragProps = (index: number) => ({
-    draggable: photos[index]?.status === "ready",
+    draggable: photos[index]?.status === "ready" || photos[index]?.status === "pending",
     onDragEnd: () => setDragIndex(null),
     onDragOver: (event: React.DragEvent) => {
       if (dragIndex !== null) event.preventDefault();
